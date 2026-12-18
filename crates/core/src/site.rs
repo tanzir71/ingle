@@ -43,12 +43,7 @@ pub fn site_of(url: &Url) -> String {
 pub fn is_identity_page(url: &Url) -> bool {
     let host = url.host_str().unwrap_or("");
     let place = format!("{host}{}", url.path());
-    const PREFIXES: [&str; 5] = [
-        "accounts.google.com",
-        "login.microsoftonline.com",
-        "login.live.com",
-        "appleid.apple.com",
-        "github.com/login",
-    ];
+    const PREFIXES: [&str; 5] =
+        ["accounts.google.com", "login.microsoftonline.com", "login.live.com", "appleid.apple.com", "github.com/login"];
     PREFIXES.iter().any(|p| place.starts_with(p)) || site_of(url) == "okta.com"
 }

@@ -147,3 +147,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:10:27 T015 passed (Implement export and import)
+
+### C2: Rules checkpoint
+- Result: GATE PASS
+- Files changed: crates/core/src/setup.rs, crates/core/src/site.rs (cargo fmt)
+- Commands run: cargo fmt --all -> exit 0; cargo fmt --all -- --check -> exit 0; cargo clippy --locked -p ingle-core --all-targets -- -D warnings -> exit 0 (Finished); cargo test --locked -p ingle-core -> exit 0 (all ok)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:11:06 C2 passed (Rules checkpoint)

@@ -25,12 +25,7 @@ pub fn export(library: &Library) -> String {
             copy
         })
         .collect();
-    let setup = Setup {
-        ingle: 1,
-        workspaces: library.workspaces.clone(),
-        apps,
-        later: library.later.clone(),
-    };
+    let setup = Setup { ingle: 1, workspaces: library.workspaces.clone(), apps, later: library.later.clone() };
     serde_json::to_string_pretty(&setup).unwrap_or_default()
 }
 
@@ -47,14 +42,9 @@ pub fn import(library: &mut Library, text: &str, env: &dyn Env) -> Result<usize>
         }
     }
     let mut map: HashMap<Id, Id> = HashMap::new();
-    let mut next_id = |old: &str| -> Id {
-        map.entry(old.to_string()).or_insert_with(|| env.new_id()).clone()
-    };
-    let workspaces: Vec<Workspace> = setup
-        .workspaces
-        .iter()
-        .map(|w| Workspace { id: next_id(&w.id), name: w.name.clone() })
-        .collect();
+    let mut next_id = |old: &str| -> Id { map.entry(old.to_string()).or_insert_with(|| env.new_id()).clone() };
+    let workspaces: Vec<Workspace> =
+        setup.workspaces.iter().map(|w| Workspace { id: next_id(&w.id), name: w.name.clone() }).collect();
     let apps: Vec<App> = setup
         .apps
         .iter()
