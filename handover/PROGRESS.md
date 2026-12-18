@@ -131,3 +131,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:09:29 T013 passed (Add the file store)
+
+### T014: Add clock, ids and file names
+- Result: GATE PASS
+- Files changed: crates/core/tests/env.rs, crates/core/tests/files.rs, crates/core/src/env.rs, crates/core/src/files.rs
+- Commands run: cargo test --locked -p ingle-core --test env -> exit 0 (1 passed); cargo test --locked -p ingle-core --test files -> exit 0 (2 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:09:55 T014 passed (Add clock, ids and file names)
