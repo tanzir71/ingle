@@ -339,3 +339,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:29:17 T035 passed (Implement the right-click menus)
+
+### T036: Add the app row
+- Result: GATE PASS
+- Files changed: tests/app-row.test.ts, src/ui/Icon.svelte, src/ui/Tile.svelte, src/ui/AppRow.svelte
+- Commands run: pnpm exec vitest run tests/app-row.test.ts -> exit 0 (3 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:30:02 T036 passed (Add the app row)
