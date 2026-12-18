@@ -35,3 +35,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:04:25 T002 passed (Create the Rust skeleton)
+
+### C1: Skeleton checkpoint
+- Result: GATE PASS
+- Files changed: none
+- Commands run: pnpm check -> exit 0 (0 ERRORS 0 WARNINGS); pnpm test -> exit 0 (1 passed (1)); pnpm build -> exit 0 (built in); cargo fmt --all -- --check -> exit 0; cargo check --locked --workspace -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:05:02 C1 passed (Skeleton checkpoint)
