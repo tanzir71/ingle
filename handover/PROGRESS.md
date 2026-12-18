@@ -171,3 +171,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:12:31 T017 passed (Implement apps and workspaces)
+
+### T018: Add page placing and opening
+- Result: GATE PASS
+- Files changed: crates/core/src/director/pages.rs
+- Commands run: cargo test --locked -p ingle-core --test director_apps -> exit 0 (10 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:12:57 T018 passed (Add page placing and opening)
