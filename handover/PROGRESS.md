@@ -419,3 +419,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:36:55 T045 passed (Put the interface together)
+
+### S002: Prove that both sides speak the same language
+- Result: GATE PASS
+- Files changed: crates/core/tests/contract.rs, tests/contract.test.ts
+- Commands run: cargo test --locked -p ingle-core --test contract -> exit 0 (2 passed); pnpm exec vitest run tests/contract.test.ts -> exit 0 (2 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:37:29 S002 passed (Prove that both sides speak the same language)
