@@ -75,3 +75,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:06:45 T006 passed (Implement the new window rule)
+
+### T007: Implement the page rectangle
+- Result: GATE PASS
+- Files changed: crates/core/tests/layout.rs, crates/core/src/layout.rs
+- Commands run: cargo test --locked -p ingle-core --test layout -> exit 0 (5 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:07:07 T007 passed (Implement the page rectangle)
