@@ -1,0 +1,11 @@
+{
+  "schema": "deepseek-handover/state-v1",
+  "cards": {
+    "T001": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-12-18 17:01:15",
+      "note": ""
+    }
+  }
+}
