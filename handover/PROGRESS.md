@@ -315,3 +315,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:27:04 T032 passed (Implement the service list helpers)
+
+### T033: Implement words and times
+- Result: GATE PASS
+- Files changed: tests/words.test.ts, src/lib/words.ts
+- Commands run: pnpm exec vitest run tests/words.test.ts -> exit 0 (5 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:27:47 T033 passed (Implement words and times)
