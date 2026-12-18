@@ -179,3 +179,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:12:57 T018 passed (Add page placing and opening)
+
+### T019: Add the life of a page
+- Result: GATE PASS
+- Files changed: crates/core/tests/director_pages.rs, crates/core/src/director/life.rs
+- Commands run: cargo test --locked -p ingle-core --test director_pages (4 skipped) -> exit 0 (9 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:13:30 T019 passed (Add the life of a page)
