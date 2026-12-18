@@ -83,3 +83,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:07:07 T007 passed (Implement the page rectangle)
+
+### T008: Implement quiet rules
+- Result: GATE PASS
+- Files changed: crates/core/tests/quiet.rs, crates/core/src/quiet.rs
+- Commands run: cargo test --locked -p ingle-core --test quiet -> exit 0 (3 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:07:29 T008 passed (Implement quiet rules)
