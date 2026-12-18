@@ -195,3 +195,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:14:20 T020 passed (Implement counts, notifications and saved pages)
+
+### T021: Add the safe close
+- Result: GATE PASS
+- Files changed: crates/core/tests/director_closing.rs, crates/core/src/director/closing.rs
+- Commands run: cargo test --locked -p ingle-core --test director_closing -> exit 0 (6 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:14:51 T021 passed (Add the safe close)
