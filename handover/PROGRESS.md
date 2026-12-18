@@ -347,3 +347,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:30:02 T036 passed (Add the app row)
+
+### T037: Add the sidebar
+- Result: GATE PASS
+- Files changed: tests/sidebar.test.ts, src/ui/Sidebar.svelte
+- Commands run: pnpm exec vitest run tests/sidebar.test.ts -> exit 0 (4 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:30:46 T037 passed (Add the sidebar)
