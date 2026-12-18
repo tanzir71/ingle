@@ -251,3 +251,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:17:50 T026 passed (Add the page events)
+
+### T027: Add the web engine
+- Result: GATE PASS
+- Files changed: src-tauri/src/engine.rs
+- Commands run: cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:18:19 T027 passed (Add the web engine)
