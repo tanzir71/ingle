@@ -203,3 +203,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:14:51 T021 passed (Add the safe close)
+
+### T022: Add the mailbox
+- Result: GATE PASS
+- Files changed: crates/core/tests/mailbox.rs, crates/core/src/mailbox.rs
+- Commands run: cargo test --locked -p ingle-core --test mailbox -> exit 0 (3 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:15:19 T022 passed (Add the mailbox)
