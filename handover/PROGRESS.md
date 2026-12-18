@@ -291,3 +291,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:24:07 S001 passed (Compose the host)
+
+### C4: Host checkpoint
+- Result: GATE PASS
+- Files changed: none
+- Commands run: cargo fmt --all -- --check -> exit 0; cargo clippy --locked --workspace --all-targets -- -D warnings -> exit 0 (Finished); cargo test --locked -p ingle-core -> exit 0; pnpm tauri build --debug --no-bundle -> exit 0 (Built application at); node scripts/smoke.mjs -> exit 0 (SMOKE OK)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:25:41 C4 passed (Host checkpoint)
