@@ -379,3 +379,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:32:55 T040 passed (Add the Quiet panel)
+
+### T041: Add the app panel
+- Result: GATE PASS
+- Files changed: tests/app-panel.test.ts, src/ui/AppPanel.svelte
+- Commands run: pnpm exec vitest run tests/app-panel.test.ts -> exit 0 (1 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:33:38 T041 passed (Add the app panel)
