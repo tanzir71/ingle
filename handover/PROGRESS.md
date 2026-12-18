@@ -451,3 +451,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 20:15:35 T047 passed (Write the readme and the release guide)
+
+### C6: Release checkpoint
+- Result: GATE PASS
+- Files changed: none
+- Commands run: pnpm test -> exit 0 (59 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS); cargo clippy --locked --workspace --all-targets -- -D warnings -> exit 0 (Finished); cargo test --locked -p ingle-core -> exit 0; pnpm tauri build -> exit 0 (Finished)
+- Deviations: none
+- Learnings: The first release build took longer than the 10-minute foreground timeout and was run in the background.
+- 2026-12-18 20:45:15 C6 passed (Release checkpoint)
