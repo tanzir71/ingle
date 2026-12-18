@@ -443,3 +443,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 20:15:07 T046 passed (Build the landing page)
+
+### T047: Write the readme and the release guide
+- Result: GATE PASS
+- Files changed: README.md, SECURITY.md, docs/release.md
+- Commands run: node -p "..." (file length > 900) -> exit 0 (true)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 20:15:35 T047 passed (Write the readme and the release guide)
