@@ -1,0 +1,9 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/
+*.tsbuildinfo
+.DS_Store
+# deepseek-handover run artifacts (logs, prompts)
+handover/.run/
+.commandcode/

@@ -1,0 +1,42 @@
+{
+  "workspaces": [
+    {
+      "id": "w1", "name": "Work", "open": true, "count": 16, "dot": true,
+      "apps": [
+        { "id": "a1", "name": "Fieldhouse", "url": "https://app.fieldhouse.io/", "service": null, "status": { "kind": "live" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a2", "name": "Slack", "url": "https://app.slack.com/", "service": "slack", "status": { "kind": "count", "value": 4 }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a3", "name": "Gmail", "url": "https://mail.google.com/", "service": "gmail", "status": { "kind": "count", "value": 12 }, "sharesWith": ["a9"], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a4", "name": "Linear", "url": "https://linear.app/", "service": "linear", "status": { "kind": "dot" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a5", "name": "Notion", "url": "https://www.notion.so/", "service": "notion", "status": { "kind": "quiet" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a6", "name": "Figma", "url": "https://www.figma.com/files", "service": "figma", "status": { "kind": "asleep" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a7", "name": "Ops board", "url": "https://ops.nightmarket.co/", "service": null, "status": { "kind": "signIn" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
+        { "id": "a8", "name": "Jira", "url": "https://home.atlassian.com/", "service": "jira", "status": { "kind": "stopped" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false }
+      ]
+    },
+    {
+      "id": "w2", "name": "Personal", "open": false, "count": 3, "dot": false,
+      "apps": [
+        { "id": "a9", "name": "Calendar", "url": "https://calendar.google.com/", "service": "google-calendar", "status": { "kind": "count", "value": 3 }, "sharesWith": ["a3"], "notifications": false, "showCount": true, "keepAwake": true }
+      ]
+    },
+    { "id": "w3", "name": "Night market", "open": false, "count": 0, "dot": false, "apps": [] }
+  ],
+  "active": "a1",
+  "view": "page",
+  "panel": "later",
+  "strip": { "kind": "signedOut", "value": 1797570720000 },
+  "url": "https://app.fieldhouse.io/channels/launch-week",
+  "title": "# launch-week",
+  "later": [
+    { "id": "s1", "title": "Returns policy, final wording", "app": "a5", "appName": "Notion", "savedAt": 1797500000000, "due": 1797570000000, "isBack": true },
+    { "id": "s2", "title": "Invoice from Hale Print", "app": "a3", "appName": "Gmail", "savedAt": 1797500000000, "due": 1797602400000, "isBack": false },
+    { "id": "s3", "title": "Notes from supplier call", "app": "a5", "appName": "Notion", "savedAt": 1797400000000, "due": null, "isBack": false }
+  ],
+  "quiet": [
+    { "scope": { "kind": "app", "id": "a5" }, "name": "Notion", "until": null },
+    { "scope": { "kind": "all" }, "name": "All apps", "until": 1797577200000 }
+  ],
+  "settings": { "openAtLogin": false, "reopenApps": true, "closeToTray": true, "keepShortCookies": true, "safeClose": true, "linksInBrowser": true, "theme": "system", "rail": false },
+  "closing": [4, 6],
+  "error": null
+}

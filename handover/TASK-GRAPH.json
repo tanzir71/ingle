@@ -1,0 +1,2697 @@
+{
+  "schema": "deepseek-handover/v1",
+  "project": {
+    "name": "ingle",
+    "summary": "Desktop browser for web apps with separate, lasting sign-ins and workspaces",
+    "stack": "tauri-rust",
+    "requires": [
+      {
+        "name": "node",
+        "check": "node --version"
+      },
+      {
+        "name": "pnpm",
+        "check": "pnpm --version"
+      },
+      {
+        "name": "cargo",
+        "check": "cargo --version"
+      },
+      {
+        "name": "rustfmt",
+        "check": "cargo fmt --version"
+      },
+      {
+        "name": "clippy",
+        "check": "cargo clippy --version"
+      },
+      {
+        "name": "git",
+        "check": "git --version"
+      }
+    ],
+    "init": [
+      {
+        "cmd": "pnpm install --frozen-lockfile",
+        "when_exists": "package.json"
+      },
+      {
+        "cmd": "cargo fetch --locked",
+        "when_exists": "src-tauri/Cargo.toml"
+      }
+    ]
+  },
+  "executor": {
+    "model": "deepseek-flash",
+    "default_effort": "high",
+    "max_turns": 40,
+    "max_attempts": 3
+  },
+  "contracts": {
+    "files": [
+      "crates/core/src/contracts/mod.rs",
+      "crates/core/src/contracts/model.rs",
+      "crates/core/src/contracts/engine.rs",
+      "crates/core/src/contracts/ipc.rs",
+      "crates/core/src/contracts/fakes.rs",
+      "src/contracts/ipc.ts"
+    ],
+    "hashes": {
+      "crates/core/src/contracts/mod.rs": "sha256:24b746f9c5d328d9e8e400896ae5a9731f23d34ed9c823e903aed3d4a2f2b495",
+      "crates/core/src/contracts/model.rs": "sha256:9e95e82f29f8223b840125f5b50853275ddf680fd152376a3f7d362bbb2fa1f5",
+      "crates/core/src/contracts/engine.rs": "sha256:c7b74c3a08d260716be5b1b2461dd09015bf0a0d51c45c4b83e01f130366ff53",
+      "crates/core/src/contracts/ipc.rs": "sha256:4f7f2f207130168bfc9bc08ede5d069db029e0762cb7395a565214b78b3891c9",
+      "crates/core/src/contracts/fakes.rs": "sha256:29428fde18c599adc556ba4c2a4fc5a05782489ca740c7063d48e7d602602623",
+      "src/contracts/ipc.ts": "sha256:fcffe5f493c34b4212e161741feae5046fd678db83d7035ca29a5decddb8f986"
+    }
+  },
+  "modules": [
+    {
+      "name": "core",
+      "paths": [
+        "crates/core/**"
+      ],
+      "provides": [
+        "Director",
+        "Mailbox",
+        "FileStore"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "host",
+      "paths": [
+        "src-tauri/**"
+      ],
+      "provides": [
+        "act",
+        "snapshot"
+      ],
+      "consumes": [
+        "Director",
+        "Mailbox",
+        "FileStore"
+      ]
+    },
+    {
+      "name": "shell",
+      "paths": [
+        "src/**"
+      ],
+      "provides": [],
+      "consumes": [
+        "act",
+        "snapshot"
+      ]
+    },
+    {
+      "name": "site",
+      "paths": [
+        "site/**"
+      ],
+      "provides": [],
+      "consumes": []
+    }
+  ],
+  "seams": [
+    {
+      "id": "S001",
+      "producer": "core",
+      "consumer": "host",
+      "symbols": [
+        "Director",
+        "Mailbox",
+        "FileStore"
+      ],
+      "type": "compose"
+    },
+    {
+      "id": "S002",
+      "producer": "host",
+      "consumer": "shell",
+      "symbols": [
+        "act",
+        "snapshot"
+      ],
+      "type": "contract-test"
+    }
+  ],
+  "phases": [
+    {
+      "id": 1,
+      "name": "Foundation"
+    },
+    {
+      "id": 2,
+      "name": "Rules"
+    },
+    {
+      "id": 3,
+      "name": "Director"
+    },
+    {
+      "id": 4,
+      "name": "Host"
+    },
+    {
+      "id": 5,
+      "name": "Interface"
+    },
+    {
+      "id": 6,
+      "name": "Release"
+    }
+  ],
+  "baseline": [
+    {
+      "cmd": "cargo check --locked -p ingle-core",
+      "timeout_sec": 900
+    },
+    {
+      "cmd": "pnpm check",
+      "timeout_sec": 180
+    }
+  ],
+  "always_allowed": [
+    "handover/PROGRESS.md",
+    "handover/BLOCKED.md"
+  ],
+  "protected": [
+    "handover/TASK-GRAPH.json",
+    "handover/cards/*",
+    "handover/*.ps1",
+    "handover/EXECUTOR-RULES.md",
+    "handover/00-OVERVIEW.md",
+    "handover/01-CONTRACTS.md",
+    "handover/STATE.json",
+    "handover/loop.config.json",
+    "handover/README.md",
+    "handover/ide.mjs",
+    "handover/IDE.md",
+    "crates/core/catalog.json",
+    "src/ui.css",
+    "src/assets/icons.ts",
+    "contracts/fixtures/actions.json",
+    "contracts/fixtures/snapshot.json",
+    "scripts/smoke.mjs",
+    "Cargo.lock",
+    "pnpm-lock.yaml",
+    "src-tauri/icons/**",
+    "site/assets/**",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/week-one.md",
+    "docs/research.md"
+  ],
+  "cards": [
+    {
+      "id": "T001",
+      "type": "skeleton",
+      "title": "Create the interface skeleton",
+      "phase": 1,
+      "file": "cards/T001-create-the-interface-skeleton.md",
+      "depends_on": [],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "package.json",
+          "tsconfig.json",
+          "vite.config.ts",
+          "svelte.config.js",
+          "index.html",
+          "src/main.ts",
+          "src/App.svelte",
+          "tests/skeleton.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm install --frozen-lockfile",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm exec vitest run tests/skeleton.test.ts",
+          "expect_contains": [
+            "1 passed (1)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm build",
+          "expect_contains": [
+            "built in"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "type": "skeleton",
+      "title": "Create the Rust skeleton",
+      "phase": 1,
+      "file": "cards/T002-create-the-rust-skeleton.md",
+      "depends_on": [
+        "T001"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "Cargo.toml",
+          "rustfmt.toml",
+          "crates/core/Cargo.toml",
+          "crates/core/src/lib.rs",
+          "src-tauri/Cargo.toml",
+          "src-tauri/build.rs",
+          "src-tauri/tauri.conf.json",
+          "src-tauri/capabilities/default.json",
+          "src-tauri/src/main.rs",
+          "src-tauri/src/lib.rs",
+          "crates/core/src/badge.rs",
+          "crates/core/src/catalog.rs",
+          "crates/core/src/crash.rs",
+          "crates/core/src/env.rs",
+          "crates/core/src/files.rs",
+          "crates/core/src/layout.rs",
+          "crates/core/src/links.rs",
+          "crates/core/src/mailbox.rs",
+          "crates/core/src/quiet.rs",
+          "crates/core/src/report.rs",
+          "crates/core/src/setup.rs",
+          "crates/core/src/signin.rs",
+          "crates/core/src/site.rs",
+          "crates/core/src/store.rs",
+          "crates/core/src/vault.rs",
+          "crates/core/src/director/mod.rs",
+          "src-tauri/src/engine.rs",
+          "src-tauri/src/key.rs",
+          "src-tauri/src/page_events.rs",
+          "src-tauri/src/platform/mod.rs",
+          "src-tauri/src/shared.rs",
+          "src-tauri/src/shortcuts.rs",
+          "src-tauri/src/smoke.rs",
+          "src-tauri/src/tray.rs"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core",
+          "expect_contains": [
+            "test result: ok"
+          ],
+          "timeout_sec": 1200
+        },
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "type": "checkpoint",
+      "title": "Skeleton checkpoint",
+      "phase": 1,
+      "file": "cards/C1-skeleton-checkpoint.md",
+      "depends_on": [
+        "T001",
+        "T002"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "Cargo.toml",
+          "crates/core/Cargo.toml",
+          "crates/core/src/badge.rs",
+          "crates/core/src/catalog.rs",
+          "crates/core/src/crash.rs",
+          "crates/core/src/director/mod.rs",
+          "crates/core/src/env.rs",
+          "crates/core/src/files.rs",
+          "crates/core/src/layout.rs",
+          "crates/core/src/lib.rs",
+          "crates/core/src/links.rs",
+          "crates/core/src/mailbox.rs",
+          "crates/core/src/quiet.rs",
+          "crates/core/src/report.rs",
+          "crates/core/src/setup.rs",
+          "crates/core/src/signin.rs",
+          "crates/core/src/site.rs",
+          "crates/core/src/store.rs",
+          "crates/core/src/vault.rs",
+          "index.html",
+          "package.json",
+          "rustfmt.toml",
+          "src-tauri/Cargo.toml",
+          "src-tauri/build.rs",
+          "src-tauri/capabilities/default.json",
+          "src-tauri/src/engine.rs",
+          "src-tauri/src/key.rs",
+          "src-tauri/src/lib.rs",
+          "src-tauri/src/main.rs",
+          "src-tauri/src/page_events.rs",
+          "src-tauri/src/platform/mod.rs",
+          "src-tauri/src/shared.rs",
+          "src-tauri/src/shortcuts.rs",
+          "src-tauri/src/smoke.rs",
+          "src-tauri/src/tray.rs",
+          "src-tauri/tauri.conf.json",
+          "src/App.svelte",
+          "src/main.ts",
+          "svelte.config.js",
+          "tests/skeleton.test.ts",
+          "tsconfig.json",
+          "vite.config.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "scope": "phase",
+      "verify": [
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm test",
+          "expect_contains": [
+            "1 passed (1)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm build",
+          "expect_contains": [
+            "built in"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "cargo fmt --all -- --check",
+          "timeout_sec": 60
+        },
+        {
+          "cmd": "cargo check --locked --workspace",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "type": "build",
+      "title": "Implement address rules",
+      "phase": 2,
+      "file": "cards/T003-implement-address-rules.md",
+      "module": "core",
+      "requirements": [
+        "R1"
+      ],
+      "depends_on": [
+        "C1"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/site.rs"
+        ],
+        "modify": [
+          "crates/core/src/site.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test site",
+          "expect_contains": [
+            "test result: ok. 4 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "type": "build",
+      "title": "Implement reading unread marks from titles",
+      "phase": 2,
+      "file": "cards/T004-implement-reading-unread-marks-from-titles.md",
+      "module": "core",
+      "requirements": [
+        "R7"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/badge.rs"
+        ],
+        "modify": [
+          "crates/core/src/badge.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test badge",
+          "expect_contains": [
+            "test result: ok. 4 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "type": "build",
+      "title": "Implement sign-in page detection",
+      "phase": 2,
+      "file": "cards/T005-implement-sign-in-page-detection.md",
+      "module": "core",
+      "requirements": [
+        "R8",
+        "R10"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/signin.rs"
+        ],
+        "modify": [
+          "crates/core/src/signin.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test signin",
+          "expect_contains": [
+            "test result: ok. 5 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "type": "build",
+      "title": "Implement the new window rule",
+      "phase": 2,
+      "file": "cards/T006-implement-the-new-window-rule.md",
+      "module": "core",
+      "requirements": [
+        "R15",
+        "R16"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/links.rs"
+        ],
+        "modify": [
+          "crates/core/src/links.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test links",
+          "expect_contains": [
+            "test result: ok. 4 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "type": "build",
+      "title": "Implement the page rectangle",
+      "phase": 2,
+      "file": "cards/T007-implement-the-page-rectangle.md",
+      "module": "core",
+      "requirements": [
+        "R11",
+        "R19"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/layout.rs"
+        ],
+        "modify": [
+          "crates/core/src/layout.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test layout",
+          "expect_contains": [
+            "test result: ok. 5 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "type": "build",
+      "title": "Implement quiet rules",
+      "phase": 2,
+      "file": "cards/T008-implement-quiet-rules.md",
+      "module": "core",
+      "requirements": [
+        "R13"
+      ],
+      "depends_on": [
+        "T007"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/quiet.rs"
+        ],
+        "modify": [
+          "crates/core/src/quiet.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test quiet",
+          "expect_contains": [
+            "test result: ok. 3 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "type": "build",
+      "title": "Implement the crash budget",
+      "phase": 2,
+      "file": "cards/T009-implement-the-crash-budget.md",
+      "module": "core",
+      "requirements": [
+        "R9"
+      ],
+      "depends_on": [
+        "T008"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/crash.rs"
+        ],
+        "modify": [
+          "crates/core/src/crash.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test crash",
+          "expect_contains": [
+            "test result: ok. 3 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "type": "build",
+      "title": "Implement parsing of page reports",
+      "phase": 2,
+      "file": "cards/T010-implement-parsing-of-page-reports.md",
+      "module": "core",
+      "requirements": [
+        "R7",
+        "R16"
+      ],
+      "depends_on": [
+        "T009"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/report.rs"
+        ],
+        "modify": [
+          "crates/core/src/report.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test report",
+          "expect_contains": [
+            "test result: ok. 4 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "type": "build",
+      "title": "Implement the service list",
+      "phase": 2,
+      "file": "cards/T011-implement-the-service-list.md",
+      "module": "core",
+      "requirements": [
+        "R1"
+      ],
+      "depends_on": [
+        "T010"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/catalog.rs"
+        ],
+        "modify": [
+          "crates/core/src/catalog.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test catalog",
+          "expect_contains": [
+            "test result: ok. 2 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "type": "build",
+      "title": "Add the encryption of kept cookies",
+      "phase": 2,
+      "file": "cards/T012-add-the-encryption-of-kept-cookies.md",
+      "module": "core",
+      "requirements": [
+        "R5"
+      ],
+      "depends_on": [
+        "T011"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/vault.rs"
+        ],
+        "modify": [
+          "crates/core/src/vault.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test vault",
+          "expect_contains": [
+            "test result: ok. 3 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "type": "build",
+      "title": "Add the file store",
+      "phase": 2,
+      "file": "cards/T013-add-the-file-store.md",
+      "module": "core",
+      "requirements": [
+        "R5",
+        "R17"
+      ],
+      "depends_on": [
+        "T012"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/store.rs"
+        ],
+        "modify": [
+          "crates/core/src/store.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test store",
+          "expect_contains": [
+            "test result: ok. 6 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "type": "build",
+      "title": "Add clock, ids and file names",
+      "phase": 2,
+      "file": "cards/T014-add-clock-ids-and-file-names.md",
+      "module": "core",
+      "requirements": [
+        "R2"
+      ],
+      "depends_on": [
+        "T013"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/env.rs",
+          "crates/core/tests/files.rs"
+        ],
+        "modify": [
+          "crates/core/src/env.rs",
+          "crates/core/src/files.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test env",
+          "expect_contains": [
+            "test result: ok. 1 passed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core --test files",
+          "expect_contains": [
+            "test result: ok. 2 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T015",
+      "type": "build",
+      "title": "Implement export and import",
+      "phase": 2,
+      "file": "cards/T015-implement-export-and-import.md",
+      "module": "core",
+      "requirements": [
+        "R18"
+      ],
+      "depends_on": [
+        "T014"
+      ],
+      "effort": "max",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/setup.rs"
+        ],
+        "modify": [
+          "crates/core/src/setup.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test setup",
+          "expect_contains": [
+            "test result: ok. 3 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "type": "checkpoint",
+      "title": "Rules checkpoint",
+      "phase": 2,
+      "file": "cards/C2-rules-checkpoint.md",
+      "depends_on": [
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "crates/core/src/badge.rs",
+          "crates/core/src/catalog.rs",
+          "crates/core/src/crash.rs",
+          "crates/core/src/env.rs",
+          "crates/core/src/files.rs",
+          "crates/core/src/layout.rs",
+          "crates/core/src/links.rs",
+          "crates/core/src/quiet.rs",
+          "crates/core/src/report.rs",
+          "crates/core/src/setup.rs",
+          "crates/core/src/signin.rs",
+          "crates/core/src/site.rs",
+          "crates/core/src/store.rs",
+          "crates/core/src/vault.rs",
+          "crates/core/tests/badge.rs",
+          "crates/core/tests/catalog.rs",
+          "crates/core/tests/crash.rs",
+          "crates/core/tests/env.rs",
+          "crates/core/tests/files.rs",
+          "crates/core/tests/layout.rs",
+          "crates/core/tests/links.rs",
+          "crates/core/tests/quiet.rs",
+          "crates/core/tests/report.rs",
+          "crates/core/tests/setup.rs",
+          "crates/core/tests/signin.rs",
+          "crates/core/tests/site.rs",
+          "crates/core/tests/store.rs",
+          "crates/core/tests/vault.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "scope": "phase",
+      "verify": [
+        {
+          "cmd": "cargo fmt --all -- --check",
+          "timeout_sec": 60
+        },
+        {
+          "cmd": "cargo clippy --locked -p ingle-core --all-targets -- -D warnings",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core",
+          "expect_contains": [
+            "test result: ok"
+          ],
+          "expect_not_contains": [
+            "FAILED"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T016",
+      "type": "skeleton",
+      "title": "Create the director frame",
+      "phase": 3,
+      "file": "cards/T016-create-the-director-frame.md",
+      "requirements": [
+        "R17"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/src/director/snapshot.rs",
+          "crates/core/src/director/apps.rs",
+          "crates/core/src/director/pages.rs",
+          "crates/core/src/director/life.rs",
+          "crates/core/src/director/attention.rs",
+          "crates/core/src/director/closing.rs",
+          "crates/core/tests/common/mod.rs",
+          "crates/core/tests/director_frame.rs"
+        ],
+        "modify": [
+          "crates/core/src/director/mod.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_frame",
+          "expect_contains": [
+            "test result: ok. 3 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T017",
+      "type": "build",
+      "title": "Implement apps and workspaces",
+      "phase": 3,
+      "file": "cards/T017-implement-apps-and-workspaces.md",
+      "module": "core",
+      "requirements": [
+        "R1",
+        "R2",
+        "R6"
+      ],
+      "depends_on": [
+        "T016"
+      ],
+      "effort": "max",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/director_apps.rs"
+        ],
+        "modify": [
+          "crates/core/src/director/apps.rs"
+        ],
+        "read_only": [
+          "crates/core/src/director/mod.rs",
+          "crates/core/tests/common/mod.rs"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_apps -- two_copies_stay_apart_unless_shared select_next_and_previous_wrap_around workspaces_remember_their_last_app move_inside_a_workspace bad_address_is_reported_and_changes_nothing",
+          "expect_contains": [
+            "test result: ok. 5 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T018",
+      "type": "build",
+      "title": "Add page placing and opening",
+      "phase": 3,
+      "file": "cards/T018-add-page-placing-and-opening.md",
+      "module": "core",
+      "requirements": [
+        "R2",
+        "R5",
+        "R11"
+      ],
+      "depends_on": [
+        "T017"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "crates/core/src/director/pages.rs"
+        ],
+        "read_only": [
+          "crates/core/src/director/mod.rs",
+          "crates/core/tests/common/mod.rs"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_apps",
+          "expect_contains": [
+            "test result: ok. 10 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T019",
+      "type": "build",
+      "title": "Add the life of a page",
+      "phase": 3,
+      "file": "cards/T019-add-the-life-of-a-page.md",
+      "module": "core",
+      "requirements": [
+        "R3",
+        "R8",
+        "R9",
+        "R10",
+        "R14"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/director_pages.rs"
+        ],
+        "modify": [
+          "crates/core/src/director/life.rs"
+        ],
+        "read_only": [
+          "crates/core/src/director/mod.rs",
+          "crates/core/tests/common/mod.rs"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_pages -- --skip signed_out_is_noticed_only_after_a_sign_in --skip google_refusal_has_its_own_page_and_a_way_out --skip a_crash_loop_stops_and_can_be_started_again --skip sleep_lets_the_page_save_then_closes_it",
+          "expect_contains": [
+            "test result: ok. 9 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T020",
+      "type": "build",
+      "title": "Implement counts, notifications and saved pages",
+      "phase": 3,
+      "file": "cards/T020-implement-counts-notifications-and-saved-pages.md",
+      "module": "core",
+      "requirements": [
+        "R7",
+        "R8",
+        "R12",
+        "R13"
+      ],
+      "depends_on": [
+        "T019"
+      ],
+      "effort": "max",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/director_attention.rs"
+        ],
+        "modify": [
+          "crates/core/src/director/attention.rs"
+        ],
+        "read_only": [
+          "crates/core/src/director/mod.rs",
+          "crates/core/tests/common/mod.rs"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_attention",
+          "expect_contains": [
+            "test result: ok. 8 passed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_pages",
+          "expect_contains": [
+            "test result: ok. 13 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T021",
+      "type": "build",
+      "title": "Add the safe close",
+      "phase": 3,
+      "file": "cards/T021-add-the-safe-close.md",
+      "module": "core",
+      "requirements": [
+        "R3",
+        "R4"
+      ],
+      "depends_on": [
+        "T020"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/director_closing.rs"
+        ],
+        "modify": [
+          "crates/core/src/director/closing.rs"
+        ],
+        "read_only": [
+          "crates/core/src/director/mod.rs",
+          "crates/core/tests/common/mod.rs"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test director_closing",
+          "expect_contains": [
+            "test result: ok. 6 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T022",
+      "type": "build",
+      "title": "Add the mailbox",
+      "phase": 3,
+      "file": "cards/T022-add-the-mailbox.md",
+      "module": "core",
+      "requirements": [
+        "R16"
+      ],
+      "depends_on": [
+        "T021"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/mailbox.rs"
+        ],
+        "modify": [
+          "crates/core/src/mailbox.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test mailbox",
+          "expect_contains": [
+            "test result: ok. 3 passed"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "type": "checkpoint",
+      "title": "Director checkpoint",
+      "phase": 3,
+      "file": "cards/C3-director-checkpoint.md",
+      "depends_on": [
+        "T016",
+        "T017",
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "T022"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "crates/core/src/director/apps.rs",
+          "crates/core/src/director/attention.rs",
+          "crates/core/src/director/closing.rs",
+          "crates/core/src/director/life.rs",
+          "crates/core/src/director/mod.rs",
+          "crates/core/src/director/pages.rs",
+          "crates/core/src/director/snapshot.rs",
+          "crates/core/src/mailbox.rs",
+          "crates/core/tests/common/mod.rs",
+          "crates/core/tests/director_apps.rs",
+          "crates/core/tests/director_attention.rs",
+          "crates/core/tests/director_closing.rs",
+          "crates/core/tests/director_frame.rs",
+          "crates/core/tests/director_pages.rs",
+          "crates/core/tests/mailbox.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "scope": "phase",
+      "verify": [
+        {
+          "cmd": "cargo fmt --all -- --check",
+          "timeout_sec": 60
+        },
+        {
+          "cmd": "cargo clippy --locked -p ingle-core --all-targets -- -D warnings",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core",
+          "expect_contains": [
+            "test result: ok"
+          ],
+          "expect_not_contains": [
+            "FAILED"
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T023",
+      "type": "build",
+      "title": "Add the key and the shared page settings",
+      "phase": 4,
+      "file": "cards/T023-add-the-key-and-the-shared-page-settings.md",
+      "module": "host",
+      "requirements": [
+        "R2",
+        "R5"
+      ],
+      "depends_on": [
+        "C3"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/key.rs",
+          "src-tauri/src/shared.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T024",
+      "type": "build",
+      "title": "Add the system specific code",
+      "phase": 4,
+      "file": "cards/T024-add-the-system-specific-code.md",
+      "module": "host",
+      "requirements": [
+        "R7",
+        "R9"
+      ],
+      "depends_on": [
+        "T023"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "budget": {
+        "max_files": 4
+      },
+      "files": {
+        "create": [
+          "src-tauri/src/platform/windows.rs",
+          "src-tauri/src/platform/macos.rs",
+          "src-tauri/src/platform/linux.rs"
+        ],
+        "modify": [
+          "src-tauri/src/platform/mod.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T025",
+      "type": "build",
+      "title": "Add the script for web pages",
+      "phase": 4,
+      "file": "cards/T025-add-the-script-for-web-pages.md",
+      "module": "host",
+      "requirements": [
+        "R7",
+        "R13",
+        "R16"
+      ],
+      "depends_on": [
+        "T024"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src-tauri/src/page_script.js",
+          "tests/page-script.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/page-script.test.ts",
+          "expect_contains": [
+            "5 passed (5)"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T026",
+      "type": "build",
+      "title": "Add the page events",
+      "phase": 4,
+      "file": "cards/T026-add-the-page-events.md",
+      "module": "host",
+      "requirements": [
+        "R8",
+        "R15",
+        "R16"
+      ],
+      "depends_on": [
+        "T025"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/page_events.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T027",
+      "type": "build",
+      "title": "Add the web engine",
+      "phase": 4,
+      "file": "cards/T027-add-the-web-engine.md",
+      "module": "host",
+      "requirements": [
+        "R2",
+        "R3",
+        "R5"
+      ],
+      "depends_on": [
+        "T026"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/engine.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T028",
+      "type": "build",
+      "title": "Add the shortcuts",
+      "phase": 4,
+      "file": "cards/T028-add-the-shortcuts.md",
+      "module": "host",
+      "requirements": [
+        "R11"
+      ],
+      "depends_on": [
+        "T027"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/shortcuts.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T029",
+      "type": "build",
+      "title": "Add the tray icon",
+      "phase": 4,
+      "file": "cards/T029-add-the-tray-icon.md",
+      "module": "host",
+      "requirements": [
+        "R4"
+      ],
+      "depends_on": [
+        "T028"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/tray.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "T030",
+      "type": "build",
+      "title": "Add the self-test",
+      "phase": 4,
+      "file": "cards/T030-add-the-self-test.md",
+      "module": "host",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "depends_on": [
+        "T029"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/smoke.rs"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo check --locked -p ingle",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        }
+      ]
+    },
+    {
+      "id": "S001",
+      "type": "seam",
+      "title": "Compose the host",
+      "phase": 4,
+      "file": "cards/S001-compose-the-host.md",
+      "seam": "S001",
+      "requirements": [
+        "R2",
+        "R3",
+        "R4",
+        "R16"
+      ],
+      "depends_on": [
+        "T030"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "budget": {
+        "max_files": 3,
+        "max_turns": 60
+      },
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/lib.rs"
+        ],
+        "read_only": [
+          "scripts/smoke.mjs"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo fmt --all -- --check",
+          "timeout_sec": 60
+        },
+        {
+          "cmd": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        },
+        {
+          "cmd": "pnpm tauri build --debug --no-bundle",
+          "expect_contains": [
+            "Built application at"
+          ],
+          "timeout_sec": 2400
+        },
+        {
+          "cmd": "node scripts/smoke.mjs",
+          "expect_contains": [
+            "SMOKE OK"
+          ],
+          "timeout_sec": 420
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "type": "checkpoint",
+      "title": "Host checkpoint",
+      "phase": 4,
+      "file": "cards/C4-host-checkpoint.md",
+      "depends_on": [
+        "T023",
+        "T024",
+        "T025",
+        "T026",
+        "T027",
+        "T028",
+        "T029",
+        "T030",
+        "S001"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "src-tauri/src/engine.rs",
+          "src-tauri/src/key.rs",
+          "src-tauri/src/lib.rs",
+          "src-tauri/src/page_events.rs",
+          "src-tauri/src/page_script.js",
+          "src-tauri/src/platform/linux.rs",
+          "src-tauri/src/platform/macos.rs",
+          "src-tauri/src/platform/mod.rs",
+          "src-tauri/src/platform/windows.rs",
+          "src-tauri/src/shared.rs",
+          "src-tauri/src/shortcuts.rs",
+          "src-tauri/src/smoke.rs",
+          "src-tauri/src/tray.rs",
+          "tests/page-script.test.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "scope": "phase",
+      "verify": [
+        {
+          "cmd": "cargo fmt --all -- --check",
+          "timeout_sec": 60
+        },
+        {
+          "cmd": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core",
+          "expect_contains": [
+            "test result: ok"
+          ],
+          "expect_not_contains": [
+            "FAILED"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm tauri build --debug --no-bundle",
+          "expect_contains": [
+            "Built application at"
+          ],
+          "timeout_sec": 2400
+        },
+        {
+          "cmd": "node scripts/smoke.mjs",
+          "expect_contains": [
+            "SMOKE OK"
+          ],
+          "timeout_sec": 420
+        }
+      ]
+    },
+    {
+      "id": "T031",
+      "type": "build",
+      "title": "Add the link to Rust",
+      "phase": 5,
+      "file": "cards/T031-add-the-link-to-rust.md",
+      "module": "shell",
+      "requirements": [
+        "R11",
+        "R12"
+      ],
+      "depends_on": [
+        "C4"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/lib/api.ts",
+          "src/lib/shell.svelte.ts",
+          "tests/api.test.ts",
+          "tests/shell.test.ts",
+          "tests/rig.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/api.test.ts tests/shell.test.ts",
+          "expect_contains": [
+            "5 passed (5)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T032",
+      "type": "build",
+      "title": "Implement the service list helpers",
+      "phase": 5,
+      "file": "cards/T032-implement-the-service-list-helpers.md",
+      "module": "shell",
+      "requirements": [
+        "R1"
+      ],
+      "depends_on": [
+        "T031"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/lib/catalog.ts",
+          "tests/catalog.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/catalog.test.ts",
+          "expect_contains": [
+            "4 passed (4)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T033",
+      "type": "build",
+      "title": "Implement words and times",
+      "phase": 5,
+      "file": "cards/T033-implement-words-and-times.md",
+      "module": "shell",
+      "requirements": [
+        "R7",
+        "R12",
+        "R13"
+      ],
+      "depends_on": [
+        "T032"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/lib/words.ts",
+          "tests/words.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/words.test.ts",
+          "expect_contains": [
+            "5 passed (5)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T034",
+      "type": "build",
+      "title": "Implement the command list entries",
+      "phase": 5,
+      "file": "cards/T034-implement-the-command-list-entries.md",
+      "module": "shell",
+      "requirements": [
+        "R11"
+      ],
+      "depends_on": [
+        "T033"
+      ],
+      "effort": "max",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/lib/entries.ts",
+          "tests/entries.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/entries.test.ts",
+          "expect_contains": [
+            "5 passed (5)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T035",
+      "type": "build",
+      "title": "Implement the right-click menus",
+      "phase": 5,
+      "file": "cards/T035-implement-the-right-click-menus.md",
+      "module": "shell",
+      "requirements": [
+        "R6",
+        "R14"
+      ],
+      "depends_on": [
+        "T034"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/lib/menus.ts",
+          "tests/menus.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/menus.test.ts",
+          "expect_contains": [
+            "2 passed (2)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T036",
+      "type": "build",
+      "title": "Add the app row",
+      "phase": 5,
+      "file": "cards/T036-add-the-app-row.md",
+      "module": "shell",
+      "requirements": [
+        "R7",
+        "R19"
+      ],
+      "depends_on": [
+        "T035"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/Icon.svelte",
+          "src/ui/Tile.svelte",
+          "src/ui/AppRow.svelte",
+          "tests/app-row.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/app-row.test.ts",
+          "expect_contains": [
+            "3 passed (3)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T037",
+      "type": "build",
+      "title": "Add the sidebar",
+      "phase": 5,
+      "file": "cards/T037-add-the-sidebar.md",
+      "module": "shell",
+      "requirements": [
+        "R6",
+        "R19"
+      ],
+      "depends_on": [
+        "T036"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/Sidebar.svelte",
+          "tests/sidebar.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/sidebar.test.ts",
+          "expect_contains": [
+            "4 passed (4)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T038",
+      "type": "build",
+      "title": "Add the top bar",
+      "phase": 5,
+      "file": "cards/T038-add-the-top-bar.md",
+      "module": "shell",
+      "requirements": [
+        "R10",
+        "R11"
+      ],
+      "depends_on": [
+        "T037"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/TopBar.svelte",
+          "tests/topbar.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/topbar.test.ts",
+          "expect_contains": [
+            "4 passed (4)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T039",
+      "type": "build",
+      "title": "Add the Later panel",
+      "phase": 5,
+      "file": "cards/T039-add-the-later-panel.md",
+      "module": "shell",
+      "requirements": [
+        "R12"
+      ],
+      "depends_on": [
+        "T038"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/LaterPanel.svelte",
+          "tests/later-panel.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/later-panel.test.ts",
+          "expect_contains": [
+            "2 passed (2)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T040",
+      "type": "build",
+      "title": "Add the Quiet panel",
+      "phase": 5,
+      "file": "cards/T040-add-the-quiet-panel.md",
+      "module": "shell",
+      "requirements": [
+        "R13"
+      ],
+      "depends_on": [
+        "T039"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/QuietPanel.svelte",
+          "tests/quiet-panel.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/quiet-panel.test.ts",
+          "expect_contains": [
+            "1 passed (1)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T041",
+      "type": "build",
+      "title": "Add the app panel",
+      "phase": 5,
+      "file": "cards/T041-add-the-app-panel.md",
+      "module": "shell",
+      "requirements": [
+        "R2",
+        "R14"
+      ],
+      "depends_on": [
+        "T040"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/AppPanel.svelte",
+          "tests/app-panel.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/app-panel.test.ts",
+          "expect_contains": [
+            "1 passed (1)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T042",
+      "type": "build",
+      "title": "Add the pages for new apps",
+      "phase": 5,
+      "file": "cards/T042-add-the-pages-for-new-apps.md",
+      "module": "shell",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T041"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/AddApp.svelte",
+          "src/ui/FirstRun.svelte",
+          "tests/add.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/add.test.ts",
+          "expect_contains": [
+            "3 passed (3)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T043",
+      "type": "build",
+      "title": "Add the state pages",
+      "phase": 5,
+      "file": "cards/T043-add-the-state-pages.md",
+      "module": "shell",
+      "requirements": [
+        "R9",
+        "R10",
+        "R14"
+      ],
+      "depends_on": [
+        "T042"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/StatePage.svelte",
+          "tests/states.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/states.test.ts",
+          "expect_contains": [
+            "3 passed (3)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T044",
+      "type": "build",
+      "title": "Add the settings page",
+      "phase": 5,
+      "file": "cards/T044-add-the-settings-page.md",
+      "module": "shell",
+      "requirements": [
+        "R5",
+        "R18",
+        "R19"
+      ],
+      "depends_on": [
+        "T043"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "src/ui/Settings.svelte",
+          "tests/settings.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/settings.test.ts",
+          "expect_contains": [
+            "1 passed (1)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T045",
+      "type": "build",
+      "title": "Put the interface together",
+      "phase": 5,
+      "file": "cards/T045-put-the-interface-together.md",
+      "module": "shell",
+      "requirements": [
+        "R4",
+        "R8",
+        "R19"
+      ],
+      "depends_on": [
+        "T044"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "tests/app.test.ts"
+        ],
+        "modify": [
+          "src/App.svelte",
+          "src/main.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/app.test.ts",
+          "expect_contains": [
+            "3 passed (3)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm exec vitest run tests/skeleton.test.ts",
+          "expect_contains": [
+            "1 passed (1)"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "pnpm build",
+          "expect_contains": [
+            "built in"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "S002",
+      "type": "seam",
+      "title": "Prove that both sides speak the same language",
+      "phase": 5,
+      "file": "cards/S002-prove-that-both-sides-speak-the-same-language.md",
+      "seam": "S002",
+      "requirements": [
+        "R16"
+      ],
+      "depends_on": [
+        "T045"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "crates/core/tests/contract.rs",
+          "tests/contract.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "contracts/fixtures/actions.json",
+          "contracts/fixtures/snapshot.json"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "cargo test --locked -p ingle-core --test contract",
+          "expect_contains": [
+            "test result: ok. 2 passed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm exec vitest run tests/contract.test.ts",
+          "expect_contains": [
+            "2 passed (2)"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "type": "checkpoint",
+      "title": "Interface checkpoint",
+      "phase": 5,
+      "file": "cards/C5-interface-checkpoint.md",
+      "depends_on": [
+        "T031",
+        "T032",
+        "T033",
+        "T034",
+        "T035",
+        "T036",
+        "T037",
+        "T038",
+        "T039",
+        "T040",
+        "T041",
+        "T042",
+        "T043",
+        "T044",
+        "T045",
+        "S002"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "crates/core/tests/contract.rs",
+          "src/App.svelte",
+          "src/lib/api.ts",
+          "src/lib/catalog.ts",
+          "src/lib/entries.ts",
+          "src/lib/menus.ts",
+          "src/lib/shell.svelte.ts",
+          "src/lib/words.ts",
+          "src/main.ts",
+          "src/ui/AddApp.svelte",
+          "src/ui/AppPanel.svelte",
+          "src/ui/AppRow.svelte",
+          "src/ui/FirstRun.svelte",
+          "src/ui/Icon.svelte",
+          "src/ui/LaterPanel.svelte",
+          "src/ui/QuietPanel.svelte",
+          "src/ui/Settings.svelte",
+          "src/ui/Sidebar.svelte",
+          "src/ui/StatePage.svelte",
+          "src/ui/Tile.svelte",
+          "src/ui/TopBar.svelte",
+          "tests/add.test.ts",
+          "tests/api.test.ts",
+          "tests/app-panel.test.ts",
+          "tests/app-row.test.ts",
+          "tests/app.test.ts",
+          "tests/catalog.test.ts",
+          "tests/contract.test.ts",
+          "tests/entries.test.ts",
+          "tests/later-panel.test.ts",
+          "tests/menus.test.ts",
+          "tests/quiet-panel.test.ts",
+          "tests/rig.ts",
+          "tests/settings.test.ts",
+          "tests/shell.test.ts",
+          "tests/sidebar.test.ts",
+          "tests/states.test.ts",
+          "tests/topbar.test.ts",
+          "tests/words.test.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "scope": "phase",
+      "verify": [
+        {
+          "cmd": "pnpm test",
+          "expect_contains": [
+            "54 passed (54)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "cargo fmt --all -- --check",
+          "timeout_sec": 60
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core",
+          "expect_contains": [
+            "test result: ok"
+          ],
+          "expect_not_contains": [
+            "FAILED"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm tauri build --debug --no-bundle",
+          "expect_contains": [
+            "Built application at"
+          ],
+          "timeout_sec": 2400
+        },
+        {
+          "cmd": "node scripts/smoke.mjs",
+          "expect_contains": [
+            "SMOKE OK"
+          ],
+          "timeout_sec": 420
+        }
+      ]
+    },
+    {
+      "id": "T046",
+      "type": "build",
+      "title": "Build the landing page",
+      "phase": 6,
+      "file": "cards/T046-build-the-landing-page.md",
+      "module": "site",
+      "requirements": [
+        "R20"
+      ],
+      "depends_on": [
+        "C5"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "tests/site.test.ts",
+          "site/index.html",
+          "site/style.css"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run tests/site.test.ts",
+          "expect_contains": [
+            "5 passed (5)"
+          ],
+          "timeout_sec": 180
+        }
+      ]
+    },
+    {
+      "id": "T047",
+      "type": "build",
+      "title": "Write the readme and the release guide",
+      "phase": 6,
+      "file": "cards/T047-write-the-readme-and-the-release-guide.md",
+      "module": "site",
+      "requirements": [
+        "R20"
+      ],
+      "depends_on": [
+        "T046"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [
+          "README.md",
+          "SECURITY.md",
+          "docs/release.md"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node -p \"['README.md','SECURITY.md','docs/release.md'].every(f => require('fs').readFileSync(f, 'utf8').length > 900)\"",
+          "expect_contains": [
+            "true"
+          ],
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "type": "checkpoint",
+      "title": "Release checkpoint",
+      "phase": 6,
+      "file": "cards/C6-release-checkpoint.md",
+      "depends_on": [
+        "T046",
+        "T047"
+      ],
+      "effort": "high",
+      "parallel_safe": false,
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md",
+          "SECURITY.md",
+          "docs/release.md",
+          "site/index.html",
+          "site/style.css",
+          "tests/site.test.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "scope": "phase",
+      "verify": [
+        {
+          "cmd": "pnpm test",
+          "expect_contains": [
+            "59 passed (59)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm check",
+          "expect_contains": [
+            "0 ERRORS 0 WARNINGS"
+          ],
+          "timeout_sec": 180
+        },
+        {
+          "cmd": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 1800
+        },
+        {
+          "cmd": "cargo test --locked -p ingle-core",
+          "expect_contains": [
+            "test result: ok"
+          ],
+          "expect_not_contains": [
+            "FAILED"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm tauri build",
+          "expect_contains": [
+            "Finished"
+          ],
+          "timeout_sec": 3000
+        }
+      ]
+    }
+  ]
+}
