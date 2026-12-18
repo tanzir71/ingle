@@ -27,3 +27,11 @@ checkpoint.
 - Learnings: svelte-check only prints `0 ERRORS 0 WARNINGS` when CLAUDECODE=1 is set (otherwise human output); the gate requires that variable in the environment.
 
 - 2026-12-18 17:01:15 T001 passed (Create the interface skeleton)
+
+### T002: Create the Rust skeleton
+- Result: GATE PASS
+- Files changed: Cargo.toml, rustfmt.toml, crates/core/Cargo.toml, crates/core/src/lib.rs, src-tauri/Cargo.toml, src-tauri/build.rs, src-tauri/tauri.conf.json, src-tauri/capabilities/default.json, src-tauri/src/main.rs, src-tauri/src/lib.rs, crates/core/src/{badge,catalog,crash,env,files,layout,links,mailbox,quiet,report,setup,signin,site,store,vault}.rs, crates/core/src/director/mod.rs, src-tauri/src/{engine,key,page_events,shared,shortcuts,smoke,tray}.rs, src-tauri/src/platform/mod.rs
+- Commands run: cargo test --locked -p ingle-core -> exit 0 (test result: ok); cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:04:25 T002 passed (Create the Rust skeleton)

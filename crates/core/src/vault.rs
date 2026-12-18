@@ -1,0 +1,1 @@
+//! Encrypts the kept cookies.
