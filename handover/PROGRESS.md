@@ -187,3 +187,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:13:30 T019 passed (Add the life of a page)
+
+### T020: Implement counts, notifications and saved pages
+- Result: GATE PASS
+- Files changed: crates/core/tests/director_attention.rs, crates/core/src/director/attention.rs
+- Commands run: cargo test --locked -p ingle-core --test director_attention -> exit 0 (8 passed); cargo test --locked -p ingle-core --test director_pages -> exit 0 (13 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:14:20 T020 passed (Implement counts, notifications and saved pages)
