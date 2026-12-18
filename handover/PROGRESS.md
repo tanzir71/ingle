@@ -163,3 +163,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:11:44 T016 passed (Create the director frame)
+
+### T017: Implement apps and workspaces
+- Result: GATE PASS
+- Files changed: crates/core/tests/director_apps.rs, crates/core/src/director/apps.rs
+- Commands run: cargo test --locked -p ingle-core --test director_apps -- <5 tests> -> exit 0 (5 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:12:31 T017 passed (Implement apps and workspaces)
