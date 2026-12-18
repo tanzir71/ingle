@@ -211,3 +211,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:15:19 T022 passed (Add the mailbox)
+
+### C3: Director checkpoint
+- Result: GATE PASS
+- Files changed: crates/core/src/director/apps.rs, crates/core/src/director/attention.rs (cargo fmt)
+- Commands run: cargo fmt --all -> exit 0; cargo fmt --all -- --check -> exit 0; cargo clippy --locked -p ingle-core --all-targets -- -D warnings -> exit 0 (Finished); cargo test --locked -p ingle-core -> exit 0 (all ok)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:15:56 C3 passed (Director checkpoint)

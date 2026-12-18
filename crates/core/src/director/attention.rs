@@ -83,12 +83,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         Ok(())
     }
     pub(crate) fn update_badge(&mut self) -> Result<()> {
-        let sum: u32 = self
-            .lib
-            .apps
-            .iter()
-            .map(|a| if let Status::Count(n) = self.status_of(a) { n } else { 0 })
-            .sum();
+        let sum: u32 = self.lib.apps.iter().map(|a| if let Status::Count(n) = self.status_of(a) { n } else { 0 }).sum();
         if sum != self.badge {
             self.badge = sum;
             self.engine.set_badge(sum)?;
@@ -104,15 +99,8 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         };
         let url = live_url.unwrap_or_else(|| app.url.clone());
         let title = if live_title.is_empty() { app.name } else { live_title };
-        let saved = Saved {
-            id: self.env.new_id(),
-            app: id,
-            title,
-            url,
-            saved_at: self.env.now(),
-            due,
-            announced: false,
-        };
+        let saved =
+            Saved { id: self.env.new_id(), app: id, title, url, saved_at: self.env.now(), due, announced: false };
         self.lib.later.push(saved);
         Ok(())
     }

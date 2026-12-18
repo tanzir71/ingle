@@ -68,8 +68,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         self.select_app(&id)
     }
     pub(crate) fn edit_app(&mut self, action: Action) -> Result<()> {
-        let Action::EditApp { id, name, url, workspace, share_with, notifications, show_count, keep_awake } =
-            action
+        let Action::EditApp { id, name, url, workspace, share_with, notifications, show_count, keep_awake } = action
         else {
             return Ok(());
         };
@@ -189,13 +188,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         let apps = self.in_workspace(id);
         let remembered = self.last_in.get(id).filter(|x| apps.contains(x)).cloned();
         let chosen = remembered
-            .or_else(|| {
-                self.lib
-                    .apps
-                    .iter()
-                    .find(|a| a.workspace == id && !a.asleep)
-                    .map(|a| a.id.clone())
-            })
+            .or_else(|| self.lib.apps.iter().find(|a| a.workspace == id && !a.asleep).map(|a| a.id.clone()))
             .or_else(|| apps.first().cloned());
         self.lib.open_workspace = Some(id.to_string());
         self.lib.active_app = chosen;
