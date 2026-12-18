@@ -435,3 +435,11 @@ checkpoint.
 - Deviations: none
 - Learnings: After this checkpoint a person must run `docs/week-one.md` with real accounts before T046 starts.
 - 2026-12-18 17:39:28 C5 passed (Interface checkpoint)
+
+### T046: Build the landing page
+- Result: GATE PASS
+- Files changed: tests/site.test.ts, site/index.html, site/style.css
+- Commands run: pnpm exec vitest run tests/site.test.ts -> exit 0 (5 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 20:15:07 T046 passed (Build the landing page)

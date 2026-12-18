@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingle, a browser for the apps you never close</title>
+  <meta name="description" content="Ingle keeps chat, mail and any other web app in one window, sorted into workspaces, each with its own sign-in. Free and open source, for Windows, macOS and Linux.">
+  <meta property="og:title" content="Ingle">
+  <meta property="og:description" content="A browser for the apps you never close. Free and open source.">
+  <meta property="og:image" content="assets/window.png">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="26" height="26">Ingle</a>
+    <nav aria-label="Page">
+      <a href="#sign-ins">Sign-ins</a>
+      <a href="#workspaces">Workspaces</a>
+      <a href="#limits">Limits</a>
+      <a href="#source">Source</a>
+    </nav>
+    <a class="button line" href="https://github.com/tanzir71/ingle/releases">Download</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1>A browser for the apps you never close</h1>
+      <p class="lead">Ingle keeps chat, mail and any other web app in one window, sorted into workspaces. Every app has its own sign-in, and it is still there after a restart.</p>
+      <div class="buttons">
+        <a class="button solid" href="https://github.com/tanzir71/ingle/releases"><span class="wide">Download for Windows</span><span class="narrow">See downloads</span></a>
+        <a class="button line" href="https://github.com/tanzir71/ingle">Read the source</a>
+      </div>
+      <p class="mono">Also for macOS 14 or later, and Linux. Free, Apache-2.0.</p>
+      <div class="shot window"><img src="assets/window.png" width="1280" height="800" alt="Ingle with a chat app open. The sidebar lists apps in the workspace Work, with unread counts, and two closed workspaces below."></div>
+    </section>
+
+    <section class="band" id="sign-ins">
+      <div class="split">
+        <div>
+          <h2>Still signed in on Monday</h2>
+          <p class="lead">Being signed out again and again is a long-running complaint about apps like this one. So Ingle is built around the moment you close it.</p>
+        </div>
+        <div class="stage"><img src="assets/closing.png" width="360" height="138" alt="A small window: Closing your apps. Saving sign-ins. 4 of 6 done."></div>
+      </div>
+      <div class="facts">
+        <div><h3>Two accounts never mix</h3><p>Every app gets its own profile, so two Slacks or three Gmails stay apart. Share one on purpose when you want to.</p></div>
+        <div><h3>Apps get time to close</h3><p>Some sites save your sign-in only as they shut. Ingle closes each one first and waits up to three seconds.</p></div>
+        <div><h3>Forgetful sites are covered</h3><p>Some sites sign you out when the window closes. Ingle can keep that sign-in, encrypted on your own computer.</p></div>
+      </div>
+    </section>
+
+    <section class="light" id="workspaces">
+      <h2>One workspace open, the rest in view</h2>
+      <p class="lead">Open a workspace and the others fold to a single line that still shows what is waiting. Each app says how it is doing, in a word.</p>
+      <div class="states">
+        <img class="sidebar" src="assets/sidebar.png" width="256" height="348" alt="" loading="lazy">
+        <dl>
+          <div><dt><i class="sky">S</i><b>Slack</b><span class="count">4</span></dt><dd>Four things are waiting for you.</dd></div>
+          <div><dt><i class="stone">L</i><b>Linear</b><span class="dot"></span></dt><dd>Something is new, but the app does not say how much. Ingle will not guess a number.</dd></div>
+          <div><dt><i class="sand">N</i>Notion<span>quiet</span></dt><dd>Sounds and pop-ups are off until the time you picked.</dd></div>
+          <div class="dim"><dt><i class="sage">F</i>Figma<span>asleep</span></dt><dd>Closed to free memory. One click brings back the same page.</dd></div>
+          <div><dt><i class="sky">O</i>Ops board<span class="alert">sign in</span></dt><dd>The site signed you out. You find out now, not when a customer asks.</dd></div>
+          <div class="dim"><dt><i class="stone">L</i>Linear<span class="alert">stopped</span></dt><dd>The page crashed. The other apps did not notice.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="field">
+      <h2>One field to go anywhere</h2>
+      <p class="lead">Press Ctrl T and type an app, a workspace, a page you saved or any address. The page slides down to make room, so nothing ever covers your work.</p>
+      <div class="shot command"><img src="assets/command.png" width="1280" height="420" loading="lazy" alt="The address field with the letter n typed, and four results below it: Notion, Night market, Notes from supplier call, Linear."></div>
+    </section>
+
+    <section class="light pair">
+      <div>
+        <div class="stage tall"><img src="assets/later.png" width="296" height="428" loading="lazy" alt="The Later panel: the current page with the choices This evening, Tomorrow, Monday and No date."></div>
+        <h3 class="big">Save it, with a time attached</h3>
+        <p>Keep the page you are on and say when it should come back. It returns in the same app, under the same sign-in.</p>
+      </div>
+      <div>
+        <div class="stage tall"><img src="assets/quiet.png" width="296" height="428" loading="lazy" alt="The Quiet panel: choose who is quiet and for how long."></div>
+        <h3 class="big">Quiet, and for how long</h3>
+        <p>Silence one app, a workspace or everything. The sidebar shows what is quiet, and it ends by itself.</p>
+      </div>
+    </section>
+
+    <section id="limits">
+      <h2>What Ingle will not promise</h2>
+      <dl class="limits">
+        <div><dt>Google may refuse the sign-in</dt><dd>Google blocks some apps that show web pages. Ingle says so when it happens and opens Gmail in your normal browser. It does not pretend to be Chrome.</dd></div>
+        <div><dt>No calls on Linux</dt><dd>The web engine we tested on Ubuntu 24.04 has no call support. Join calls from your normal browser there.</dd></div>
+        <div><dt>Sleeping apps are silent</dt><dd>An app you put to sleep cannot alert you until you wake it. Nothing goes to sleep on its own.</dd></div>
+        <div><dt>Web apps still use memory</dt><dd>Most of it belongs to the apps themselves. Putting the ones you are not using to sleep is what gives it back.</dd></div>
+      </dl>
+    </section>
+
+    <section class="light split source" id="source">
+      <div>
+        <h2>Open source, all of it</h2>
+        <p>Rust and Tauri run the window. Your system’s own web engine shows the pages, so the download stays small. The service list builds on the recipes of the Ferdium community.</p>
+        <a class="button line" href="https://github.com/tanzir71/ingle">Read the source</a>
+      </div>
+      <pre tabindex="0"><code>git clone https://github.com/tanzir71/ingle
+pnpm install
+pnpm tauri dev</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made by Tanzir Rahman, <a href="https://tanziro.com">tanziro.com</a>. Service names belong to their owners.</p>
+    <a href="https://github.com/tanzir71/ingle">GitHub</a>
+    <a href="https://github.com/tanzir71/ingle/blob/main/LICENSE">Licence</a>
+    <a href="https://github.com/tanzir71/ingle/blob/main/SECURITY.md">Security</a>
+  </footer>
+</body>
+</html>
