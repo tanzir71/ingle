@@ -307,3 +307,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:26:23 T031 passed (Add the link to Rust)
+
+### T032: Implement the service list helpers
+- Result: GATE PASS
+- Files changed: tests/catalog.test.ts, src/lib/catalog.ts
+- Commands run: pnpm exec vitest run tests/catalog.test.ts -> exit 0 (4 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:27:04 T032 passed (Implement the service list helpers)
