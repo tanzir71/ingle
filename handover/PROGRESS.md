@@ -155,3 +155,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:11:06 C2 passed (Rules checkpoint)
+
+### T016: Create the director frame
+- Result: GATE PASS
+- Files changed: crates/core/src/director/mod.rs, crates/core/src/director/snapshot.rs, crates/core/src/director/apps.rs, crates/core/src/director/pages.rs, crates/core/src/director/life.rs, crates/core/src/director/attention.rs, crates/core/src/director/closing.rs, crates/core/tests/common/mod.rs, crates/core/tests/director_frame.rs
+- Commands run: cargo test --locked -p ingle-core --test director_frame -> exit 0 (3 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:11:44 T016 passed (Create the director frame)
