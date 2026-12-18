@@ -227,3 +227,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:16:23 T023 passed (Add the key and the shared page settings)
+
+### T024: Add the system specific code
+- Result: GATE PASS
+- Files changed: src-tauri/src/platform/mod.rs, src-tauri/src/platform/windows.rs, src-tauri/src/platform/macos.rs, src-tauri/src/platform/linux.rs
+- Commands run: cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:16:50 T024 passed (Add the system specific code)
