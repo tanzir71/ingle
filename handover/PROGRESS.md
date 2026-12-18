@@ -267,3 +267,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:18:47 T028 passed (Add the shortcuts)
+
+### T029: Add the tray icon
+- Result: GATE PASS
+- Files changed: src-tauri/src/tray.rs
+- Commands run: cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:19:11 T029 passed (Add the tray icon)
