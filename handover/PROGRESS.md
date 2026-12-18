@@ -115,3 +115,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:08:39 T011 passed (Implement the service list)
+
+### T012: Add the encryption of kept cookies
+- Result: GATE PASS
+- Files changed: crates/core/tests/vault.rs, crates/core/src/vault.rs
+- Commands run: cargo test --locked -p ingle-core --test vault -> exit 0 (3 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:09:03 T012 passed (Add the encryption of kept cookies)
