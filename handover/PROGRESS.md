@@ -235,3 +235,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:16:50 T024 passed (Add the system specific code)
+
+### T025: Add the script for web pages
+- Result: GATE PASS
+- Files changed: tests/page-script.test.ts, src-tauri/src/page_script.js
+- Commands run: pnpm exec vitest run tests/page-script.test.ts -> exit 0 (5 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:17:24 T025 passed (Add the script for web pages)
