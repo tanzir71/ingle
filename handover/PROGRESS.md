@@ -283,3 +283,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:19:38 T030 passed (Add the self-test)
+
+### S001: Compose the host
+- Result: GATE PASS
+- Files changed: src-tauri/src/lib.rs
+- Commands run: cargo fmt --all -> exit 0; cargo clippy --locked --workspace --all-targets -- -D warnings -> exit 0 (Finished); pnpm tauri build --debug --no-bundle -> exit 0 (Built application at); node scripts/smoke.mjs -> exit 0 (SMOKE OK)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:24:07 S001 passed (Compose the host)
