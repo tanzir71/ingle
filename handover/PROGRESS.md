@@ -331,3 +331,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:28:36 T034 passed (Implement the command list entries)
+
+### T035: Implement the right-click menus
+- Result: GATE PASS
+- Files changed: tests/menus.test.ts, src/lib/menus.ts
+- Commands run: pnpm exec vitest run tests/menus.test.ts -> exit 0 (2 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:29:17 T035 passed (Implement the right-click menus)
