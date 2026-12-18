@@ -363,3 +363,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:31:29 T038 passed (Add the top bar)
+
+### T039: Add the Later panel
+- Result: GATE PASS
+- Files changed: tests/later-panel.test.ts, src/ui/LaterPanel.svelte
+- Commands run: pnpm exec vitest run tests/later-panel.test.ts -> exit 0 (2 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:32:11 T039 passed (Add the Later panel)
