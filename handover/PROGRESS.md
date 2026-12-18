@@ -123,3 +123,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:09:03 T012 passed (Add the encryption of kept cookies)
+
+### T013: Add the file store
+- Result: GATE PASS
+- Files changed: crates/core/tests/store.rs, crates/core/src/store.rs
+- Commands run: cargo test --locked -p ingle-core --test store -> exit 0 (6 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:09:29 T013 passed (Add the file store)
