@@ -403,3 +403,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:35:10 T043 passed (Add the state pages)
+
+### T044: Add the settings page
+- Result: GATE PASS
+- Files changed: tests/settings.test.ts, src/ui/Settings.svelte
+- Commands run: pnpm exec vitest run tests/settings.test.ts -> exit 0 (1 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:35:55 T044 passed (Add the settings page)
