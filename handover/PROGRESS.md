@@ -371,3 +371,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:32:11 T039 passed (Add the Later panel)
+
+### T040: Add the Quiet panel
+- Result: GATE PASS
+- Files changed: tests/quiet-panel.test.ts, src/ui/QuietPanel.svelte
+- Commands run: pnpm exec vitest run tests/quiet-panel.test.ts -> exit 0 (1 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:32:55 T040 passed (Add the Quiet panel)
