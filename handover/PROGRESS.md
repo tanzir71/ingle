@@ -59,3 +59,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:05:57 T004 passed (Implement reading unread marks from titles)
+
+### T005: Implement sign-in page detection
+- Result: GATE PASS
+- Files changed: crates/core/tests/signin.rs, crates/core/src/signin.rs
+- Commands run: cargo test --locked -p ingle-core --test signin -> exit 0 (5 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:06:22 T005 passed (Implement sign-in page detection)
