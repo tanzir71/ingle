@@ -91,3 +91,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:07:29 T008 passed (Implement quiet rules)
+
+### T009: Implement the crash budget
+- Result: GATE PASS
+- Files changed: crates/core/tests/crash.rs, crates/core/src/crash.rs
+- Commands run: cargo test --locked -p ingle-core --test crash -> exit 0 (3 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:07:50 T009 passed (Implement the crash budget)
