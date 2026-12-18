@@ -139,3 +139,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:09:55 T014 passed (Add clock, ids and file names)
+
+### T015: Implement export and import
+- Result: GATE PASS
+- Files changed: crates/core/tests/setup.rs, crates/core/src/setup.rs
+- Commands run: cargo test --locked -p ingle-core --test setup -> exit 0 (3 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:10:27 T015 passed (Implement export and import)
