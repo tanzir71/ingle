@@ -219,3 +219,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:15:56 C3 passed (Director checkpoint)
+
+### T023: Add the key and the shared page settings
+- Result: GATE PASS
+- Files changed: src-tauri/src/key.rs, src-tauri/src/shared.rs
+- Commands run: cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:16:23 T023 passed (Add the key and the shared page settings)
