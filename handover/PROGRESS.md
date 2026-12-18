@@ -355,3 +355,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:30:46 T037 passed (Add the sidebar)
+
+### T038: Add the top bar
+- Result: GATE PASS
+- Files changed: tests/topbar.test.ts, src/ui/TopBar.svelte
+- Commands run: pnpm exec vitest run tests/topbar.test.ts -> exit 0 (4 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:31:29 T038 passed (Add the top bar)
