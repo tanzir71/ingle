@@ -43,3 +43,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:05:02 C1 passed (Skeleton checkpoint)
+
+### T003: Implement address rules
+- Result: GATE PASS
+- Files changed: crates/core/tests/site.rs, crates/core/src/site.rs
+- Commands run: cargo test --locked -p ingle-core --test site -> exit 0 (4 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:05:34 T003 passed (Implement address rules)
