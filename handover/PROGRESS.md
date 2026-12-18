@@ -243,3 +243,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:17:24 T025 passed (Add the script for web pages)
+
+### T026: Add the page events
+- Result: GATE PASS
+- Files changed: src-tauri/src/page_events.rs
+- Commands run: cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:17:50 T026 passed (Add the page events)
