@@ -99,3 +99,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:07:50 T009 passed (Implement the crash budget)
+
+### T010: Implement parsing of page reports
+- Result: GATE PASS
+- Files changed: crates/core/tests/report.rs, crates/core/src/report.rs
+- Commands run: cargo test --locked -p ingle-core --test report -> exit 0 (4 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:08:16 T010 passed (Implement parsing of page reports)
