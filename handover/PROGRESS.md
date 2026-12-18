@@ -107,3 +107,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:08:16 T010 passed (Implement parsing of page reports)
+
+### T011: Implement the service list
+- Result: GATE PASS
+- Files changed: crates/core/tests/catalog.rs, crates/core/src/catalog.rs
+- Commands run: cargo test --locked -p ingle-core --test catalog -> exit 0 (2 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:08:39 T011 passed (Implement the service list)
