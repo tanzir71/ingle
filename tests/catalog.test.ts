@@ -15,12 +15,13 @@ test("finds services by part of the name", () => {
 });
 
 test("tells addresses from words", () => {
-  for (const yes of ["a.com", "https://x.io/y", "localhost:3000", " app.slack.com "]) expect(looksLikeAddress(yes), yes).toBe(true);
-  for (const no of ["", "slack", "two words.com", "end.", ".com"]) expect(looksLikeAddress(no), no).toBe(false);
+  for (const yes of ["a.com", "https://x.io/y", "localhost:3000", " app.slack.com ", "[::1]:8000/app", "http://devbox", "https://intranet/path"]) expect(looksLikeAddress(yes), yes).toBe(true);
+  for (const no of ["", "slack", "two words.com", "end.", ".com", "ftp://a.com", "javascript:alert(1)"]) expect(looksLikeAddress(no), no).toBe(false);
 });
 
 test("tiles have a steady colour and letter", () => {
   expect(tintOf("gmail", "Anything")).toBe("clay");
-  expect(tintOf(null, "Ops board")).toBe(tintOf(null, "Ops board"));
+  expect(tintOf(null, "Ops board")).toBe("sky");
+  expect(tintOf(null, "Fieldhouse")).toBe("lilac");
   expect([letterOf("slack"), letterOf(" élan"), letterOf("")]).toEqual(["S", "É", "?"]);
 });

@@ -38,7 +38,8 @@ pub fn attach(
     let handle = app.clone();
     let builder = builder.on_download(move |_page, event| download(&handle, event));
     let (handle, shared, profile, home) = (app.clone(), shared.clone(), spec.profile.clone(), home.clone());
-    builder.on_new_window(move |url, features| open_window(&handle, &shared, &profile, &home, url, features))
+    let owner = spec.app.clone();
+    builder.on_new_window(move |url, features| open_window(&handle, &shared, &profile, &owner, &home, url, features))
 }
 
 /// Web pages load here. Mail and phone links go to the system. Everything else is refused.
@@ -87,6 +88,7 @@ fn open_window(
     app: &AppHandle,
     shared: &Shared,
     profile: &str,
+    owner: &str,
     home: &Url,
     url: Url,
     features: NewWindowFeatures,
@@ -107,8 +109,17 @@ fn open_window(
                 .inner_size(520.0, 680.0)
                 .window_features(features);
             let builder = common_settings!(builder, shared, profile);
+            let owner = owner.to_owned();
+            let mailbox = shared.mailbox.clone();
+            let handle = app.clone();
             let built = builder
-                .on_page_load(|window, load| {
+                .on_navigation(move |url| may_load(&handle, url))
+                .on_page_load(move |window, load| {
+                    if load.event() == PageLoadEvent::Finished && ingle_core::signin::google_refused(load.url()) {
+                        mailbox.signal(Signal::PopupRefused { app: owner.clone() });
+                        let _ = window.close();
+                        return;
+                    }
                     let _ = window.set_title(load.url().host_str().unwrap_or("Ingle"));
                 })
                 .on_permission_request(|_page, kind| permission(kind))

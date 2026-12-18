@@ -33,7 +33,9 @@ test("strips, panels, errors and theme", async () => {
   render(App);
   expect(screen.getByText("Ops board signed you out at 9:12. Sign in below. Your other apps are not affected.")).toBeTruthy();
   expect(screen.getByRole("complementary", { name: "App settings" })).toBeTruthy();
-  expect(screen.getByRole("alert").textContent).toBe("Oops");
+  expect(screen.getByRole("alert").textContent?.trim()).toBe("Oops");
+  await userEvent.click(screen.getByRole("button", { name: "Dismiss error" }));
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(document.documentElement.dataset.theme).toBe("dark");
   await userEvent.click(screen.getByRole("button", { name: "Hide this message" }));
   expect(sent).toEqual([{ type: "dismissStrip" }]);

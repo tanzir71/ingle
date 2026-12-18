@@ -80,3 +80,14 @@ fn a_bad_file_changes_nothing() {
     assert!(import(&mut library, &evil, &FakeEnv::default()).is_err());
     assert_eq!(library, Library::default());
 }
+
+#[test]
+fn portable_links_retain_paths_without_authentication_parameters() {
+    let mut library = sample();
+    library.apps[0].url = "https://user:marker@app.slack.com/client?token=marker#marker".into();
+    library.later[0].url = "https://a.com/login?code=marker#access_token=marker".into();
+    let text = export(&library);
+    assert!(!text.contains("marker"));
+    assert!(text.contains("https://app.slack.com/client"));
+    assert!(text.contains("https://a.com/login"));
+}

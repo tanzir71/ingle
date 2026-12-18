@@ -75,10 +75,11 @@ export function quietOptions(now: Ms): When[] {
   ];
 }
 
-export function hostOf(url: string | null): string {
+export function hostOf(url: string | null, includePath = false): string {
   if (!url) return "";
   try {
-    return new URL(url).host;
+    const { host, pathname } = new URL(url);
+    return host + (includePath && pathname !== "/" ? pathname : "");
   } catch {
     return "";
   }

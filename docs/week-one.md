@@ -17,3 +17,13 @@ The first row decides the project. If sign-ins do not survive, stop and talk to 
 | 9 | Put the computer to sleep for an hour, wake it | Every app reconnects | Note the app | | |
 
 Memory: do not claim that Ingle needs less memory than other apps before you have measured it yourself. In the planning test on Linux it needed more.
+
+## Automated checks on Windows
+
+On 19 December 2026, the four stages of `scripts/smoke.mjs` passed against the release executable and the copies extracted from the MSI and NSIS packages. The test used local pages, temporary profiles and a fixed test key.
+
+- Two profiles kept separate cookies, local storage and changes made while closing. A hosted page and a sign-in popup could not read the shell snapshot.
+- A forced stop two seconds after a delayed history change and cookie refresh restored both profiles on `/thread` with their updated session cookies.
+- A local Manifest V3 extension ran only in the selected profile after a restart. Removing it cleared the entry on subsequent launches.
+
+The table above stays open for real-account and device checks. Package extraction leaves system installation, the real keychain, operating system integration and the macOS checks unverified.

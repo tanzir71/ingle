@@ -46,6 +46,9 @@ pub enum Action {
     NextApp {
         back: bool,
     },
+    CreateWorkspace {
+        name: String,
+    },
     OpenWorkspace {
         id: Id,
     },

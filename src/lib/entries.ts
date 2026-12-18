@@ -56,7 +56,7 @@ export function entries(s: Snapshot, query: string): Entry[] {
     list.push({
       key: saved.id,
       label: saved.title,
-      detail: `Saved from ${saved.appName}`,
+      detail: `Saved from ${saved.appName} on ${new Date(saved.savedAt).toLocaleDateString("en", { weekday: "long" })}`,
       right: "",
       icon: "bookmark-simple",
       service: null,

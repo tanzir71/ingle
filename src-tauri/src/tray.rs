@@ -7,8 +7,11 @@ use tauri::{AppHandle, Manager};
 
 pub fn bring_to_front(app: &AppHandle) {
     if let Some(window) = app.get_window("main") {
-        let _ = window.show();
         let _ = window.unminimize();
+        if !window.is_maximized().unwrap_or(false) && !window.is_fullscreen().unwrap_or(false) {
+            let _ = crate::center_main_window(&window);
+        }
+        let _ = window.show();
         let _ = window.set_focus();
     }
 }

@@ -12,10 +12,14 @@ pub enum PageKind {
     Elsewhere,
 }
 
+pub fn google_refused(page: &Url) -> bool {
+    page.host_str() == Some("accounts.google.com") && page.path().contains("/signin/rejected")
+}
+
 pub fn page_kind(page: &Url, app_url: &Url, hints: &[String]) -> PageKind {
     let host = page.host_str().unwrap_or("");
     let path = page.path();
-    if host == "accounts.google.com" && path.contains("/signin/rejected") {
+    if google_refused(page) {
         return PageKind::GoogleRefused;
     }
     let place = format!("{host}{path}");

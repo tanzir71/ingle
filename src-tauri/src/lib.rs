@@ -1,5 +1,7 @@
 //! Puts the pieces together: window, host thread, page engine, tray, shortcuts.
 mod engine;
+#[cfg(windows)]
+mod extensions;
 mod key;
 mod page_events;
 mod platform;
@@ -23,10 +25,14 @@ use tauri::webview::WebviewBuilder;
 use tauri::window::WindowBuilder;
 use tauri::{AppHandle, Emitter, LogicalPosition, Manager, RunEvent, State, WebviewUrl, WindowEvent};
 use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_window_state::{StateFlags, WindowExt};
 
-/// The one command. `async` keeps it off the UI thread.
+/// Core actions. `async` keeps it off the UI thread.
 #[tauri::command]
-async fn act(action: Action, mailbox: State<'_, Mailbox>) -> Result<Snapshot, String> {
+async fn act(webview: tauri::Webview, action: Action, mailbox: State<'_, Mailbox>) -> Result<Snapshot, String> {
+    if webview.label() != "shell" {
+        return Err("Only the Ingle interface may send actions".into());
+    }
     let mailbox = mailbox.inner().clone();
     tauri::async_runtime::spawn_blocking(move || mailbox.ask(action)).await.map_err(|e| e.to_string())?
 }
@@ -37,7 +43,13 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
     if smoke.is_none() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _dir| tray::bring_to_front(app)));
-        builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
+        builder = builder.plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_filter(|label| label == "main")
+                .with_state_flags(StateFlags::SIZE)
+                .skip_initial_state("main")
+                .build(),
+        );
     }
     let builder = builder
         .plugin(tauri_plugin_opener::init())
@@ -51,8 +63,12 @@ pub fn run() {
                 })
                 .build(),
         )
-        .manage(mailbox.clone())
-        .invoke_handler(tauri::generate_handler![act])
+        .manage(mailbox.clone());
+    #[cfg(windows)]
+    let builder = builder.invoke_handler(tauri::generate_handler![act, extensions::browser_extensions]);
+    #[cfg(not(windows))]
+    let builder = builder.invoke_handler(tauri::generate_handler![act]);
+    let builder = builder
         .setup(move |app| {
             let handle = app.handle().clone();
             let root = match &smoke {
@@ -63,15 +79,29 @@ pub fn run() {
             let folders = Folders { root: root.clone() };
             let window = WindowBuilder::new(app, "main")
                 .title("Ingle")
+                .visible(false)
+                .prevent_overflow()
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(720.0, 480.0)
                 .build()?;
+            // Restore dimensions before centering. Never apply a saved position or hidden state.
+            if smoke.is_none() {
+                window.restore_state(StateFlags::SIZE)?;
+            }
+            center_main_window(&window)?;
             let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
             let shell = WebviewBuilder::new("shell", WebviewUrl::App("index.html".into()))
                 .additional_browser_args(BROWSER_ARGS)
                 .data_directory(folders.shell())
+                .on_navigation(|url| {
+                    matches!(
+                        (url.scheme(), url.host_str()),
+                        ("tauri", Some("localhost")) | ("http" | "https", Some("tauri.localhost"))
+                    ) || (cfg!(debug_assertions) && url.origin().ascii_serialization() == "http://localhost:1420")
+                })
                 .auto_resize();
             window.add_child(shell, LogicalPosition::new(0.0, 0.0), size)?;
+            window.show()?;
             let shared =
                 Shared { mailbox: mailbox.clone(), folders, links_in_browser: Arc::new(AtomicBool::new(true)) };
             let links = shared.links_in_browser.clone();
@@ -93,7 +123,7 @@ pub fn run() {
             });
             mailbox::start_ticking(mailbox.clone());
             match smoke {
-                Some(plan) => plan.start(mailbox.clone()),
+                Some(plan) => plan.start(mailbox.clone(), app.handle().clone()),
                 None => tray::try_build(app.handle()),
             }
             Ok(())
@@ -116,6 +146,20 @@ pub fn run() {
             app.state::<Mailbox>().tell(Action::Quit);
         }
     });
+}
+
+fn center_main_window(window: &tauri::Window) -> tauri::Result<()> {
+    if let Some(monitor) = window.current_monitor()? {
+        let area = monitor.work_area();
+        let outer = window.outer_size()?;
+        let inner = window.inner_size()?;
+        let width = inner.width.saturating_sub(outer.width.saturating_sub(area.size.width));
+        let height = inner.height.saturating_sub(outer.height.saturating_sub(area.size.height));
+        if (width, height) != (inner.width, inner.height) {
+            window.set_size(tauri::PhysicalSize::new(width, height))?;
+        }
+    }
+    window.center()
 }
 
 fn main_window_event(app: &AppHandle, window: &tauri::Window, event: &WindowEvent) {

@@ -13,6 +13,10 @@
   import TopBar from "./ui/TopBar.svelte";
 
   const snap = $derived(shell.snap);
+  let dismissed = $state<string | null>(null);
+  $effect(() => {
+    if (!snap?.error) dismissed = null;
+  });
   const app = $derived(snap?.workspaces.flatMap((w) => w.apps).find((a) => a.id === snap.active));
 
   $effect(() => {
@@ -39,7 +43,7 @@
       <div class="below">
         <main class="page">
           {#if snap.view === "firstRun"}<FirstRun />
-          {:else if snap.view === "addApp"}<AddApp {snap} />
+          {:else if snap.view === "addApp"}{#key snap.workspaces.find((w) => w.open)?.id}<AddApp {snap} />{/key}
           {:else if snap.view === "settings"}<Settings {snap} />
           {:else if snap.view === "closing" && snap.closing}
             <div class="closing"><div class="card" role="status">
@@ -55,6 +59,11 @@
         {:else if snap.panel === "app" && app}{#key app.id}<AppPanel {snap} {app} />{/key}{/if}
       </div>
     </div>
-    {#if snap.error}<div class="toast" role="alert">{snap.error}</div>{/if}
+    {#if snap.error && snap.error !== dismissed}
+      <div class="toast" role="alert">
+        <span class="grow">{snap.error}</span>
+        <button class="icon-button" aria-label="Dismiss error" onclick={() => (dismissed = snap.error)}><Icon name="x" /></button>
+      </div>
+    {/if}
   </div>
 {/if}

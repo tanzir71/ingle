@@ -122,3 +122,41 @@ fn nothing_new_gives_no_snapshot() {
     r.snap();
     assert!(r.d.signal(Signal::Tick).is_none());
 }
+
+#[test]
+fn quiet_defers_a_due_notification_but_keeps_the_reminder_visible() {
+    let mut r = rig();
+    let a = r.add("Mail", "mail.example");
+    let w = r.snap().workspaces[0].id.clone();
+    for scope in [Scope::App(a), Scope::Workspace(w), Scope::All] {
+        let now = r.env.time.get();
+        r.d.act(Action::SaveLater { due: Some(now + 500) });
+        r.d.act(Action::StartQuiet { scope, until: Some(now + 1000) });
+        r.engine.take();
+        r.tick(500);
+        assert!(r.snap().later.iter().all(|entry| entry.is_back));
+        assert!(r.engine.take().is_empty());
+        r.tick(500);
+        r.tick(500);
+        assert_eq!(r.engine.take(), ["notify Mail / Saved from Mail. It is back."]);
+    }
+}
+
+#[test]
+fn save_uses_the_current_route_even_before_the_next_tick_and_restarts_a_stopped_app() {
+    use ingle_core::contracts::ipc::View;
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    r.loaded(&a, "https://a.com/app");
+    r.engine.urls.borrow_mut().insert(a.clone(), "https://a.com/thread".into());
+    let saved = r.d.act(Action::SaveLater { due: None }).later[0].id.clone();
+    assert_eq!(r.store.library.borrow().later[0].url, "https://a.com/thread");
+    for _ in 0..4 {
+        r.d.signal(Signal::Crashed { app: a.clone() });
+    }
+    assert_eq!(r.snap().view, View::Stopped);
+    let opened = r.d.act(Action::OpenSaved { id: saved });
+    assert_eq!(opened.view, View::Page);
+    assert!(opened.later.is_empty());
+    assert_eq!(r.engine.specs.borrow().last().unwrap().url, "https://a.com/thread");
+}

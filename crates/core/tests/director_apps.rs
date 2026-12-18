@@ -97,7 +97,7 @@ fn removing_the_active_app_selects_its_neighbour_and_clears_the_sign_in() {
     let calls = r.engine.take();
     assert!(calls.contains(&format!("close {b}")) && calls.contains(&format!("clear {b}")), "{calls:?}");
     let s = r.d.act(Action::RemoveApp { id: a });
-    assert_eq!((s.active, s.view), (None, View::FirstRun));
+    assert_eq!((s.active, s.view), (None, View::AddApp));
 }
 
 #[test]
@@ -154,4 +154,39 @@ fn only_empty_workspaces_can_go() {
     assert_eq!((s.workspaces.len(), s.active), (1, Some(a)));
     let s = r.d.act(Action::RenameWorkspace { id: ids[0].clone(), name: "Studio".into() });
     assert_eq!(s.workspaces[0].name, "Studio");
+}
+
+#[test]
+fn standalone_creation_direct_jumps_and_cleanup() {
+    use ingle_core::contracts::model::Scope;
+    let mut r = rig();
+    r.add("A", "a.com");
+    let b = r.add("B", "b.com");
+    let s = r.d.act(Action::CreateWorkspace { name: " Home ".into() });
+    assert_eq!(s.view, View::AddApp);
+    let home = &s.workspaces[1];
+    assert!(home.open && home.name == "Home");
+    let c = r.add_in(&home.id, "C", "c.com", None);
+    r.d.act(Action::SelectApp { id: b.clone() });
+    r.d.act(Action::SelectApp { id: c.clone() });
+    assert_eq!(r.d.act(Action::OpenWorkspaceNumber { number: 1 }).active, Some(b));
+    for scope in [Scope::Workspace(home.id.clone()), Scope::App(c.clone())] {
+        r.d.act(Action::StartQuiet { scope, until: None });
+    }
+    r.d.act(Action::RemoveApp { id: c });
+    assert!(r.d.act(Action::RemoveWorkspace { id: home.id.clone() }).quiet.is_empty());
+}
+
+#[test]
+fn an_import_opens_the_new_workspace_from_settings() {
+    let mut source = rig();
+    source.add("Work mail", "mail.example");
+    let file = tempfile::NamedTempFile::new().unwrap();
+    std::fs::write(file.path(), ingle_core::setup::export(&source.store.library.borrow())).unwrap();
+    let mut r = rig();
+    r.d.act(Action::Show { view: View::Settings });
+    let s = r.d.act(Action::ImportSetup { path: file.path().to_string_lossy().into() });
+    assert_eq!(s.view, View::Page);
+    assert!(s.workspaces[0].open);
+    assert_eq!(s.active.as_ref(), Some(&s.workspaces[0].apps[0].id));
 }

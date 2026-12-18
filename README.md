@@ -2,18 +2,24 @@
 
 A browser for the apps you never close.
 
-Ingle keeps chat, mail and any other web app in one window, sorted into workspaces. Every app has its own sign-in, and it is still there after a restart. Free, open source, no account.
+Ingle keeps chat, mail and any other web app in one window, sorted into workspaces. Each app gets a separate profile by default. Ingle restores saved sessions when you restart. Free, open source, no account.
 
 ![Ingle with a chat app open](site/assets/window.png)
 
 ## What it does
 
 - **Any web app.** Pick from the list or paste an address. Add a service twice to use two accounts.
-- **Workspaces.** One is open, the others fold to one line that still shows what is waiting.
-- **Stays signed in.** Each app gets its own profile. Before Ingle quits, every app gets up to three seconds to save its sign-in.
+- **Workspaces.** Use the **+** beside the workspace name to create another one. Type its name and press Enter. Right-click a heading to rename it or remove an empty workspace. In icons-only mode, click the workspace name to switch.
+- **Session recovery.** Ingle checks for changed session cookies every second. Before quitting, each page gets up to three seconds to save. A site can still expire its session, and a sudden stop can lose the latest changes.
 - **Says what is going on.** A count, a dot, or one word: quiet, asleep, sign in, stopped.
 - **One field.** Ctrl T (Command T on a Mac) goes to any app, workspace, saved page or address.
-- **Later and Quiet.** Bring a page back at a time you pick. Silence an app, a workspace or everything, and it ends by itself.
+- **Later and Quiet.** Bring a page back at a time you pick. Silence an app, a workspace or everything. Reminders stay visible in Later and notify you when Quiet ends.
+
+## Browser extensions on Windows
+
+Open an app and choose **App settings → Browser extensions → Load unpacked extension**. Choose a trusted unpacked Chrome extension folder that contains `manifest.json`. Leave that folder in place. Reload pages to apply changes. To uninstall an extension, click the × next to its name.
+
+WebView2 manages extensions for each sign-in profile. Apps sharing a sign-in also share its extensions. A setup export leaves extensions behind. Ingle does not install store links or packed files. Compatibility varies, particularly for extensions that depend on a browser toolbar. This loader is available on Windows only.
 
 ## What it does not promise
 
@@ -37,7 +43,7 @@ pnpm tauri dev
 |---|---|
 | `cargo test -p ingle-core` | Tests every decision Ingle makes |
 | `pnpm test` | Tests the interface |
-| `pnpm tauri build --debug --no-bundle`, then `pnpm smoke` | Starts the real app four times, once after a forced kill, and checks that both test apps are still signed in |
+| `pnpm tauri build --debug --no-bundle`, then `pnpm smoke` | Runs four isolated launches and checks sign-in separation, popup permissions, safe close and restoration of changed cookies and routes after a forced kill |
 | `pnpm tauri build` | Makes the installer for your system |
 
 ## How it is built

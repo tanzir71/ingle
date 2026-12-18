@@ -31,6 +31,9 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         let Some(id) = want else {
             return Ok(());
         };
+        if self.retiring.contains_key(&id) {
+            return Ok(());
+        }
         let rect = page_rect(&Frame {
             window_w: self.size.0,
             window_h: self.size.1,
@@ -55,11 +58,26 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     /// Creates the hidden page with its own sign-in, at the address it was left on.
     pub(crate) fn open_page(&mut self, id: &str) -> Result<()> {
         let app = self.app(id)?.clone();
-        if self.retiring.remove(id).is_some() {
-            self.engine.close(id)?;
-        }
-        let cookies = if self.lib.settings.keep_short_cookies {
-            self.store.load_cookies(&app.profile).unwrap_or_default()
+        // Never replay an older snapshot into a profile already in use.
+        let shared = self.lib.apps.iter().any(|other| {
+            other.profile == app.profile
+                && (self.live.get(&other.id).is_some_and(|l| l.open) || self.retiring.contains_key(&other.id))
+        });
+        let cookies = if self.lib.settings.keep_short_cookies && !shared {
+            match self.store.load_cookies(&app.profile) {
+                Ok(cookies) => {
+                    self.cookie_errors.remove(&app.profile);
+                    self.cookie_snapshots.insert(app.profile.clone(), cookies.clone());
+                    cookies
+                }
+                Err(error) => {
+                    self.cookie_errors.insert(
+                        app.profile.clone(),
+                        format!("{} · {error}. Check your keychain and restart Ingle.", app.name),
+                    );
+                    vec![]
+                }
+            }
         } else {
             vec![]
         };
@@ -82,8 +100,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
 
     /// Destroys the page at once. Use `sleep` when the app has time to save.
     pub(crate) fn close_page(&mut self, id: &str) -> Result<()> {
-        self.retiring.remove(id);
-        if self.live(id).open {
+        if self.retiring.remove(id).is_some() || self.live(id).open {
             self.engine.close(id)?;
         }
         if self.shown.as_ref().is_some_and(|(s, _)| s == id) {
@@ -109,6 +126,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
 
     pub(crate) fn open_in_browser(&mut self) -> Result<()> {
         self.with_active(|d, id| {
+            d.refresh_url(id)?;
             let app = d.app(id)?.clone();
             let refused = d.live(id).refused;
             let here = d.live(id).url.clone().filter(|_| !refused);
@@ -135,6 +153,8 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         if self.lib.apps.iter().any(|a| a.profile == profile) {
             return Ok(());
         }
+        self.cookie_snapshots.remove(profile);
+        self.cookie_errors.remove(profile);
         self.store.forget_cookies(profile)?;
         self.engine.clear_profile(profile)
     }

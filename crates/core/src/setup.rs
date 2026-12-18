@@ -13,19 +13,35 @@ struct Setup {
     later: Vec<Saved>,
 }
 
+// Setup files travel between machines. Keep deep paths but never include
+// userinfo, query strings or fragments, which can all carry login credentials.
+fn portable_url(raw: &str) -> String {
+    let Ok(mut url) = clean_url(raw) else { return String::new() };
+    let _ = url.set_password(None);
+    let _ = url.set_username("");
+    url.set_query(None);
+    url.set_fragment(None);
+    url.into()
+}
+
 pub fn export(library: &Library) -> String {
     let apps = library
         .apps
         .iter()
         .map(|a| {
             let mut copy = a.clone();
+            copy.url = portable_url(&a.url);
             copy.last_url = None;
             copy.was_signed_in = false;
             copy.asleep = false;
             copy
         })
         .collect();
-    let setup = Setup { ingle: 1, workspaces: library.workspaces.clone(), apps, later: library.later.clone() };
+    let mut later = library.later.clone();
+    for item in &mut later {
+        item.url = portable_url(&item.url);
+    }
+    let setup = Setup { ingle: 1, workspaces: library.workspaces.clone(), apps, later };
     serde_json::to_string_pretty(&setup).unwrap_or_default()
 }
 
@@ -40,6 +56,9 @@ pub fn import(library: &mut Library, text: &str, env: &dyn Env) -> Result<usize>
         if !workspace_ids.contains(&a.workspace.as_str()) {
             return Err(CoreError::BadSetup);
         }
+    }
+    for item in &setup.later {
+        clean_url(&item.url).map_err(|_| CoreError::BadSetup)?;
     }
     let mut map: HashMap<Id, Id> = HashMap::new();
     let mut next_id = |old: &str| -> Id { map.entry(old.to_string()).or_insert_with(|| env.new_id()).clone() };

@@ -144,6 +144,8 @@ pub enum CoreError {
     BadSetup,
     #[error("The saved sign-ins could not be read")]
     Vault,
+    #[error("Short-lived sign-ins cannot be saved securely")]
+    Keychain,
     #[error("Could not save: {0}")]
     Io(#[from] std::io::Error),
     #[error("Web engine: {0}")]

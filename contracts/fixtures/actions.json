@@ -6,6 +6,7 @@
   { "type": "moveApp", "id": "a1", "index": 2 },
   { "type": "selectApp", "id": "a1" },
   { "type": "nextApp", "back": true },
+  { "type": "createWorkspace", "name": "Home" },
   { "type": "openWorkspace", "id": "w1" },
   { "type": "openWorkspaceNumber", "number": 2 },
   { "type": "renameWorkspace", "id": "w1", "name": "Studio" },

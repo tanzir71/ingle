@@ -24,16 +24,13 @@ impl FileStore {
     }
 }
 
-fn write_safely(path: &Path, bytes: &[u8]) -> Result<()> {
+fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     let temp = path.with_extension("tmp");
     let mut file = File::create(&temp)?;
     file.write_all(bytes)?;
     file.sync_all()?;
     drop(file);
-    if path.exists() {
-        fs::copy(path, path.with_extension("bak"))?;
-    }
-    fs::rename(&temp, path)?;
+    fs::rename(temp, path)?;
     Ok(())
 }
 
@@ -55,14 +52,19 @@ impl Store for FileStore {
 
     fn save(&self, library: &Library) -> Result<()> {
         let text = serde_json::to_vec_pretty(library).map_err(|_| CoreError::BadSetup)?;
-        write_safely(&self.dir.join("library.json"), &text)
+        let main = self.dir.join("library.json");
+        // Preserve a known-good backup when recovering from a torn or corrupt main file.
+        if let Ok(previous) = fs::read(&main) {
+            if serde_json::from_slice::<Library>(&previous).is_ok() {
+                replace(&main.with_extension("bak"), &previous)?;
+            }
+        }
+        replace(&main, &text)
     }
 
     fn load_cookies(&self, profile: &str) -> Result<Vec<KeptCookie>> {
         let path = self.cookie_path(profile);
-        let Some(key) = &self.key else {
-            return Ok(vec![]);
-        };
+        let key = self.key.as_ref().ok_or(CoreError::Keychain)?;
         if !path.exists() {
             return Ok(vec![]);
         }
@@ -71,16 +73,10 @@ impl Store for FileStore {
     }
 
     fn save_cookies(&self, profile: &str, cookies: &[KeptCookie]) -> Result<()> {
-        let Some(key) = &self.key else {
-            return Ok(());
-        };
+        let key = self.key.as_ref().ok_or(CoreError::Keychain)?;
         let plain = serde_json::to_vec(cookies).map_err(|_| CoreError::Vault)?;
         let sealed = vault::seal(key, &plain)?;
-        let path = self.cookie_path(profile);
-        let temp = path.with_extension("tmp");
-        fs::write(&temp, sealed)?;
-        fs::rename(temp, path)?;
-        Ok(())
+        replace(&self.cookie_path(profile), &sealed)
     }
 
     fn forget_cookies(&self, profile: &str) -> Result<()> {

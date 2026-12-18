@@ -25,16 +25,16 @@
     <span class="grow">Quiet</span>
     <button class="icon-button" aria-label="Close" onclick={() => void shell.togglePanel("quiet")}><Icon name="x" /></button>
   </div>
-  <div class="panel-label" style="padding-top:0">Sounds and pop-ups stop. Counts keep updating.</div>
+  <div class="panel-label quiet-intro">Sounds and pop-ups stop. Counts keep updating.</div>
   <div class="panel-label">Who</div>
   {#each who as w, i (w.label)}
     <label class="choice"><input type="radio" name="who" value={i} bind:group={whoAt} /><span class="grow cut">{w.label}</span></label>
   {/each}
-  <div class="panel-label">How long</div>
+  <div class="panel-label duration">How long</div>
   {#each times as t, i (t.label)}
     <label class="choice"><input type="radio" name="time" value={i} bind:group={timeAt} /><span class="grow">{t.label}</span><span class="small soft">{t.detail}</span></label>
   {/each}
-  <div class="panel-part"><button class="button primary" style="align-self:flex-start" onclick={() => void start()}>Start quiet</button></div>
+  <div class="panel-part quiet-action"><button class="button primary" style="align-self:flex-start" onclick={() => void start()}>Start quiet</button></div>
   {#if snap.quiet.length}
     <div class="panel-part">
       {#each snap.quiet as q (JSON.stringify(q.scope))}

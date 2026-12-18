@@ -26,10 +26,27 @@ test("closed workspaces fold to one line with their count", async () => {
   expect(sent).toEqual([{ type: "openWorkspace", id: "w2" }, { type: "selectApp", id: "a2" }]);
 });
 
-test("a single workspace needs no heading", () => {
+test("even the only workspace has a heading and a standalone creation flow", async () => {
   const snap = sample();
   render(Sidebar, { snap: { ...snap, workspaces: [snap.workspaces[0]] } });
-  expect(screen.queryByRole("button", { name: /^Work/ })).toBeNull();
+  expect(screen.getByRole("button", { name: "Work" }).getAttribute("aria-expanded")).toBe("true");
+  await userEvent.click(row("New workspace"));
+  const input = screen.getByRole("textbox", { name: "Workspace name" });
+  expect(input.getAttribute("placeholder")).toBe("Name");
+  await userEvent.keyboard("  Personal  {Enter}");
+  expect(sent).toEqual([{ type: "createWorkspace", name: "Personal" }]);
+});
+
+test("the rail names each status and can cancel workspace creation", async () => {
+  const snap = sample();
+  snap.settings.rail = true;
+  render(Sidebar, { snap });
+  expect(screen.getByRole("button", { name: "Slack, 4 unread" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Linear, new" })).toBeTruthy();
+  await userEvent.click(row("New workspace"));
+  await userEvent.keyboard("Temporary{Escape}");
+  expect(screen.queryByLabelText("Workspace name")).toBeNull();
+  expect(sent).toEqual([]);
 });
 
 test("the first run hides what cannot work yet", () => {

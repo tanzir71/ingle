@@ -2,7 +2,7 @@
 use super::Director;
 use crate::contracts::engine::{Engine, Env, Store};
 use crate::contracts::ipc::Action;
-use crate::contracts::model::{App, CoreError, Id, Result, Workspace};
+use crate::contracts::model::{App, CoreError, Id, Result, Scope, Workspace};
 use crate::site::clean_url;
 
 impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
@@ -29,6 +29,31 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             Err(CoreError::NotFound)
         }
     }
+    pub(crate) fn create_workspace(&mut self, name: &str) -> Result<()> {
+        if name.trim().is_empty() {
+            return Ok(());
+        }
+        let id = self.workspace_for(&format!("new:{name}"))?;
+        self.open_workspace(&id)
+    }
+
+    // Older imports could leave every workspace folded. Prefer a valid active app,
+    // then the chosen workspace, without waking a sleeping app.
+    pub(crate) fn restore_selection(&mut self) {
+        if let Some(active) = self.lib.active_app.as_ref().and_then(|id| self.app(id).ok()) {
+            self.lib.open_workspace = Some(active.workspace.clone());
+            return;
+        }
+        self.lib.active_app = None;
+        let open = self.lib.open_workspace.take();
+        if let Some(w) =
+            self.lib.workspaces.iter().find(|w| Some(&w.id) == open.as_ref()).or_else(|| self.lib.workspaces.first())
+        {
+            let id = w.id.clone();
+            let _ = self.open_workspace(&id);
+        }
+    }
+
     pub(crate) fn add_app(
         &mut self,
         name: String,
@@ -122,6 +147,8 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         let position = self.in_workspace(&app.workspace).iter().position(|x| x == id);
         self.lib.apps.retain(|a| a.id != id);
         self.lib.later.retain(|s| s.app != id);
+        crate::quiet::end(&mut self.lib.quiet, &Scope::App(id.to_string()));
+        self.last_in.retain(|_, app| app != id);
         self.live.remove(id);
         self.queue.retain(|x| x != id);
         self.drop_profile_if_unused(&app.profile)?;
@@ -152,6 +179,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     }
     pub(crate) fn select_app(&mut self, id: &str) -> Result<()> {
         let workspace = self.app(id)?.workspace.clone();
+        self.remember_active();
         self.app_mut(id)?.asleep = false;
         self.lib.active_app = Some(id.to_string());
         self.lib.open_workspace = Some(workspace);
@@ -175,16 +203,17 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         let id = list[next].clone();
         self.select_app(&id)
     }
+    fn remember_active(&mut self) {
+        if let (Some(old), Some(active)) = (&self.lib.open_workspace, &self.lib.active_app) {
+            self.last_in.insert(old.clone(), active.clone());
+        }
+    }
     pub(crate) fn open_workspace(&mut self, id: &str) -> Result<()> {
         if !self.lib.workspaces.iter().any(|w| w.id == id) {
             return Err(CoreError::NotFound);
         }
-        if self.lib.open_workspace.as_deref() == Some(id) {
-            return Ok(());
-        }
-        if let (Some(old), Some(active)) = (self.lib.open_workspace.clone(), self.lib.active_app.clone()) {
-            self.last_in.insert(old, active);
-        }
+        self.panel = None;
+        self.remember_active();
         let apps = self.in_workspace(id);
         let remembered = self.last_in.get(id).filter(|x| apps.contains(x)).cloned();
         let chosen = remembered
@@ -219,6 +248,8 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         }
         let was_open = self.lib.open_workspace.as_deref() == Some(id);
         self.lib.workspaces.retain(|w| w.id != id);
+        self.last_in.remove(id);
+        crate::quiet::end(&mut self.lib.quiet, &Scope::Workspace(id.to_string()));
         if was_open {
             let first = self.lib.workspaces.first().map(|w| w.id.clone());
             match first {

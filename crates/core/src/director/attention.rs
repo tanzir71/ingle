@@ -67,6 +67,9 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         if !self.online {
             return Some(Strip::Offline);
         }
+        if self.view() != crate::contracts::ipc::View::Page {
+            return None;
+        }
         let app = self.lib.active_app.as_ref().and_then(|id| self.app(id).ok())?;
         let live = self.live.get(&app.id)?;
         if let Some(at) = live.signed_out_at {
@@ -93,6 +96,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     pub(crate) fn save_later(&mut self, due: Option<Ms>) -> Result<()> {
         let id = self.lib.active_app.clone().ok_or(CoreError::NotFound)?;
         let app = self.app(&id)?.clone();
+        self.refresh_url(&id)?;
         let (live_url, live_title) = {
             let live = self.live(&id);
             (live.url.clone(), live.title.trim().to_string())
@@ -106,27 +110,34 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     }
     pub(crate) fn open_saved(&mut self, id: &str) -> Result<()> {
         let item = self.lib.later.iter().position(|s| s.id == id).ok_or(CoreError::NotFound)?;
-        let item = self.lib.later.remove(item);
-        self.select_app(&item.app)?;
-        self.go(&item.url)
+        let saved = self.lib.later[item].clone();
+        crate::site::clean_url(&saved.url)?;
+        self.select_app(&saved.app)?;
+        if self.retiring.contains_key(&saved.app) {
+            // Queue the address for wake, but keep the bookmark until the page can open.
+            return self.go(&saved.url);
+        }
+        if self.live(&saved.app).stopped || self.live(&saved.app).refused {
+            self.restart(&saved.app)?;
+        }
+        self.go(&saved.url)?;
+        self.arrange()?;
+        self.lib.later.remove(item);
+        Ok(())
     }
     pub(crate) fn attention_tick(&mut self) -> Result<()> {
         let now = self.env.now();
         quiet::drop_expired(&mut self.lib.quiet, now);
-        let mut found: Vec<(String, String)> = Vec::new();
         for saved in &mut self.lib.later {
-            if !saved.announced {
-                if let Some(due) = saved.due {
-                    if due <= now {
-                        saved.announced = true;
-                        found.push((saved.title.clone(), saved.app.clone()));
-                    }
+            if saved.announced || saved.due.is_none_or(|due| due > now) {
+                continue;
+            }
+            if let Some(app) = self.lib.apps.iter().find(|a| a.id == saved.app) {
+                if !quiet::is_quiet(&self.lib.quiet, app, now) {
+                    self.engine.notify(&saved.title, &format!("Saved from {}. It is back.", app.name))?;
+                    saved.announced = true;
                 }
             }
-        }
-        for (title, app_id) in found {
-            let name = self.lib.apps.iter().find(|a| a.id == app_id).map(|a| a.name.clone()).unwrap_or_default();
-            self.engine.notify(&title, &format!("Saved from {name}. It is back."))?;
         }
         Ok(())
     }

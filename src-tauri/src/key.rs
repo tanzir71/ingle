@@ -4,8 +4,10 @@
 /// None when the system has no keychain: Ingle then keeps no short cookies.
 pub fn cookie_key() -> Option<[u8; 32]> {
     let entry = keyring::Entry::new("com.tanziro.ingle", "cookie-key").ok()?;
-    if let Ok(bytes) = entry.get_secret() {
-        return bytes.try_into().ok();
+    match entry.get_secret() {
+        Ok(bytes) => return bytes.try_into().ok(),
+        Err(keyring::Error::NoEntry) => {}
+        Err(_) => return None,
     }
     let mut key = [0u8; 32];
     getrandom::fill(&mut key).ok()?;

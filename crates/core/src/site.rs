@@ -14,7 +14,7 @@ pub fn clean_url(input: &str) -> Result<Url> {
     }
     match url.host() {
         Some(Host::Domain(d)) => {
-            if d == "localhost" || d.contains('.') {
+            if trimmed.contains("://") || d == "localhost" || d.contains('.') {
                 Ok(url)
             } else {
                 Err(CoreError::BadUrl)
@@ -42,8 +42,7 @@ pub fn site_of(url: &Url) -> String {
 
 pub fn is_identity_page(url: &Url) -> bool {
     let host = url.host_str().unwrap_or("");
-    let place = format!("{host}{}", url.path());
-    const PREFIXES: [&str; 5] =
-        ["accounts.google.com", "login.microsoftonline.com", "login.live.com", "appleid.apple.com", "github.com/login"];
-    PREFIXES.iter().any(|p| place.starts_with(p)) || site_of(url) == "okta.com"
+    matches!(host, "accounts.google.com" | "login.microsoftonline.com" | "login.live.com" | "appleid.apple.com")
+        || (host == "github.com" && url.path().starts_with("/login"))
+        || site_of(url) == "okta.com"
 }

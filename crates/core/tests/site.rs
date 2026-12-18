@@ -7,6 +7,8 @@ fn u(s: &str) -> Url {
 
 #[test]
 fn adds_https_when_missing() {
+    assert_eq!(clean_url("http://intranet/docs").unwrap().as_str(), "http://intranet/docs");
+    assert_eq!(clean_url("[::1]:3333").unwrap().as_str(), "https://[::1]:3333/");
     assert_eq!(clean_url(" app.slack.com ").unwrap().as_str(), "https://app.slack.com/");
     assert_eq!(clean_url("http://localhost:3000/x").unwrap().as_str(), "http://localhost:3000/x");
     assert_eq!(clean_url("192.168.1.4:8080").unwrap().as_str(), "https://192.168.1.4:8080/");

@@ -9,7 +9,7 @@ use crate::signin::{page_kind, PageKind};
 use url::Url;
 
 const POLL_EVERY: u64 = 4;
-const KEEP_COOKIES_EVERY: u64 = 600;
+const KEEP_COOKIES_EVERY: u64 = 2;
 
 impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     /// Lets the page save, then closes it. The last address stays.
@@ -19,7 +19,9 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         if !self.live(id).open {
             return Ok(());
         }
-        self.keep_cookies(id)?;
+        if let Err(e) = self.refresh_url(id).and_then(|_| self.keep_cookies(id)) {
+            self.error = Some(e.to_string());
+        }
         self.engine.hide(id)?;
         self.engine.go(id, BLANK)?;
         if self.shown.as_ref().is_some_and(|(s, _)| s == id) {
@@ -34,6 +36,9 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
 
     pub(crate) fn wake(&mut self, id: &str) -> Result<()> {
         self.app_mut(id)?.asleep = false;
+        if self.lib.active_app.as_deref() != Some(id) && !self.live(id).open && !self.queue.iter().any(|q| q == id) {
+            self.queue.push_back(id.to_string());
+        }
         Ok(())
     }
 
@@ -47,8 +52,26 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             return Ok(());
         }
         let profile = self.app(id)?.profile.clone();
-        let cookies = self.engine.short_cookies(id)?;
-        self.store.save_cookies(&profile, &cookies)
+        if self.cookie_errors.contains_key(&profile) {
+            return Ok(());
+        }
+        let mut cookies = self.engine.short_cookies(id)?;
+        cookies.sort_by(|a, b| (&a.domain, &a.path, &a.name).cmp(&(&b.domain, &b.path, &b.name)));
+        if self.cookie_snapshots.get(&profile) != Some(&cookies) {
+            self.store.save_cookies(&profile, &cookies)?;
+            self.cookie_snapshots.insert(profile, cookies);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn refresh_url(&mut self, id: &str) -> Result<()> {
+        let Some(live) = self.live.get(id).filter(|p| p.open) else { return Ok(()) };
+        if let Some(url) = self.engine.current_url(id)? {
+            if url != BLANK && live.url.as_ref() != Some(&url) {
+                self.loaded(id, &url)?;
+            }
+        }
+        Ok(())
     }
 
     pub(crate) fn loaded(&mut self, id: &str, url: &str) -> Result<()> {
@@ -60,9 +83,15 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             }
             return Ok(());
         }
+        if self.closing.is_some() || !self.live.get(id).is_some_and(|l| l.open) {
+            return Ok(());
+        }
         let Ok(page) = Url::parse(url) else {
             return Ok(());
         };
+        if !matches!(page.scheme(), "http" | "https") {
+            return Ok(());
+        }
         let now = self.env.now();
         let app = self.app(id)?.clone();
         let Ok(home) = Url::parse(&app.url) else {
@@ -116,7 +145,9 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     /// Every page is gone: forget them and open them again, the active one first.
     pub(crate) fn engine_lost(&mut self) -> Result<()> {
         self.shown = None;
-        self.retiring.clear();
+        for id in self.retiring.drain().map(|(id, _)| id) {
+            self.engine.close(&id)?;
+        }
         let open: Vec<String> =
             self.lib.apps.iter().map(|a| a.id.clone()).filter(|id| self.live.get(id).is_some_and(|l| l.open)).collect();
         for id in &open {
@@ -137,21 +168,32 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         Ok(())
     }
 
-    /// Opens one queued page per tick, polls pages every 2 s, keeps cookies every 5 min.
+    /// Sample native history each tick and changed sessions once per second per profile.
     pub(crate) fn pages_tick(&mut self) -> Result<()> {
         if let Some(id) = self.queue.pop_front() {
             let awake = self.app(&id).is_ok_and(|a| !a.asleep);
-            if awake && !self.live(&id).open {
+            if self.retiring.contains_key(&id) {
+                self.queue.push_back(id);
+            } else if awake && !self.live(&id).open {
                 self.open_page(&id)?;
             }
         }
         let open: Vec<String> = self.live.iter().filter(|(_, l)| l.open).map(|(id, _)| id.clone()).collect();
+        let mut checked = std::collections::HashSet::new();
         for id in open {
-            if self.ticks.is_multiple_of(POLL_EVERY) {
-                self.engine.poll(&id)?;
+            // A failing webview must not prevent the other profiles from checkpointing.
+            if let Err(e) = self.refresh_url(&id) {
+                self.error = Some(e.to_string());
             }
-            if self.ticks.is_multiple_of(KEEP_COOKIES_EVERY) {
-                self.keep_cookies(&id)?;
+            if self.ticks.is_multiple_of(KEEP_COOKIES_EVERY) && checked.insert(self.app(&id)?.profile.clone()) {
+                if let Err(e) = self.keep_cookies(&id) {
+                    self.error = Some(e.to_string());
+                }
+            }
+            if self.ticks.is_multiple_of(POLL_EVERY) {
+                if let Err(e) = self.engine.poll(&id) {
+                    self.error = Some(e.to_string());
+                }
             }
         }
         Ok(())

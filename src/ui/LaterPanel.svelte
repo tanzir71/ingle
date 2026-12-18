@@ -28,7 +28,7 @@
     <div class="save-box">
       <div class="top">
         <div class="strong cut">{snap.title || app.name}</div>
-        <div class="small soft">From {app.name}. Bring it back:</div>
+        <div class="small soft">Saved from {app.name}. Bring it back:</div>
       </div>
       {#each laterOptions(shell.now) as o (o.label)}
         <button class="option" onclick={() => void save(o.at)}><span class="grow">{o.label}</span><span class="small soft">{o.detail}</span></button>
@@ -42,10 +42,10 @@
     {#each part.items as i (i.id)}
       <div class="saved">
         <button class="grow" onclick={() => void shell.do({ type: "openSaved", id: i.id })}>
-          <div class="strong">{i.title}</div>
+          <div class="strong cut" title={i.title}>{i.title}</div>
           <div class="small soft">{i.appName}</div>
         </button>
-        <span class="small soft">{right(i)}</span>
+        <span class="small soft due">{right(i)}</span>
         <button class="icon-button" aria-label="Remove {i.title}" onclick={() => void shell.do({ type: "removeSaved", id: i.id })}><Icon name="x" /></button>
       </div>
     {/each}

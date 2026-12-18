@@ -16,14 +16,21 @@ export function findServices(text: string): Service[] {
 export function looksLikeAddress(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed || /\s/.test(trimmed)) return false;
-  return /^(https?:\/\/)?localhost(:\d+)?(\/|$)/.test(trimmed) || /[^.]\.[^.]/.test(trimmed);
+  try {
+    const explicit = trimmed.includes("://");
+    const url = new URL(explicit ? trimmed : `https://${trimmed}`);
+    return ["https:", "http:"].includes(url.protocol) &&
+      (explicit || url.hostname === "localhost" || url.hostname.startsWith("[") || /[^.]\.[^.]/.test(url.hostname));
+  } catch {
+    return false;
+  }
 }
 
 export function tintOf(service: string | null, name: string): Tint {
   const found = service ? services.find((s) => s.id === service) : undefined;
   if (found) return found.tint;
-  let sum = 0;
-  for (const ch of name) sum += ch.codePointAt(0) ?? 0;
+  let sum = 5381;
+  for (const ch of name) sum = Math.imul(sum ^ (ch.codePointAt(0) ?? 0), 33) >>> 0;
   return TINTS[sum % TINTS.length];
 }
 

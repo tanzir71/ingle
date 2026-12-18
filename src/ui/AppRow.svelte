@@ -15,6 +15,7 @@
 <button
   class={["row", `is-${app.status.kind}`, { selected, unread }]}
   aria-current={selected ? "page" : undefined}
+  aria-label={[app.name, app.status.kind === "count" ? app.status.value + " unread" : app.status.kind === "dot" ? "new" : word].filter(Boolean).join(", ")}
   title={app.name}
   onclick={onselect}
   oncontextmenu={(e) => { e.preventDefault(); onmenu(); }}

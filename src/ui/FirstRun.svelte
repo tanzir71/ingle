@@ -10,7 +10,7 @@
     shell.do({ type: "addApp", name, url, service, workspace: "new:Work", shareWith: null });
 </script>
 
-<div class="state">
+<div class="state first-run">
   <h1>Add the first app you never close</h1>
   <p>Paste its address or pick one below. You sign in on the app’s own page, and the sign-in stays on this computer.</p>
   <label class="search"><Icon name="magnifying-glass" />

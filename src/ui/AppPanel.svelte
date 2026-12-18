@@ -2,6 +2,7 @@
   import { ask } from "@tauri-apps/plugin-dialog";
   import type { AppView, Snapshot } from "../contracts/ipc";
   import { shell } from "../lib/shell.svelte";
+  import Extensions from "./Extensions.svelte";
   import Icon from "./Icon.svelte";
 
   let { snap, app }: { snap: Snapshot; app: AppView } = $props();
@@ -38,7 +39,7 @@
     <span class="grow cut">{app.name}</span>
     <button class="icon-button" aria-label="Close" onclick={() => void shell.togglePanel("app")}><Icon name="x" /></button>
   </div>
-  <div class="panel-part" style="padding-top:4px">
+  <div class="panel-part app-fields">
     <label class="field">Name<input value={app.name} onchange={(e) => edit({ name: e.currentTarget.value })} /></label>
     <label class="field">Opens at<input value={app.url} onchange={(e) => edit({ url: e.currentTarget.value })} /></label>
     <label class="field">Workspace
@@ -53,15 +54,20 @@
       </select>
     </label>
   </div>
-  <div class="panel-part">
+  <div class="panel-part switches">
     <label class="line"><span class="grow">Notifications</span>
       <input class="switch" type="checkbox" checked={app.notifications} onchange={(e) => edit({ notifications: e.currentTarget.checked })} /></label>
     <label class="line"><span class="grow">Show unread count</span>
       <input class="switch" type="checkbox" checked={app.showCount} onchange={(e) => edit({ showCount: e.currentTarget.checked })} /></label>
   </div>
   <div class="panel-part" style="gap:2px;padding:12px 8px">
-    <button class="button plain" onclick={() => void shell.do({ type: "sleep", id: app.id })}>Put to sleep now</button>
+    <button class="button plain" onclick={() => void shell.do({ type: app.status.kind === "asleep" ? "wake" : "sleep", id: app.id })}>{app.status.kind === "asleep" ? "Wake now" : "Put to sleep now"}</button>
     <button class="button plain" onclick={() => void signOut()}>Sign out and clear its data</button>
     <button class="button plain alert" onclick={() => void remove()}>Remove app</button>
   </div>
+  {#if navigator.userAgent.includes("Windows") && app.status.kind !== "asleep" && app.status.kind !== "stopped"}
+    {#key JSON.stringify([app.id, app.sharesWith])}
+      <Extensions appId={app.id} shared={others.filter((a) => app.sharesWith.includes(a.id)).map((a) => a.name)} />
+    {/key}
+  {/if}
 </aside>

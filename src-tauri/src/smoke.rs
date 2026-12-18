@@ -21,9 +21,13 @@ impl Plan {
         Some(Plan { dir: args.get(2)?.into(), port: args.get(3)?.parse().ok()?, step: args.get(4)?.clone() })
     }
 
-    pub fn start(self, mailbox: Mailbox) {
+    pub fn start(self, mailbox: Mailbox, handle: tauri::AppHandle) {
         thread::spawn(move || {
             let result = self.run(&mailbox);
+            #[cfg(windows)]
+            let result = result.and_then(|_| self.check_extensions(&handle, &mailbox));
+            #[cfg(not(windows))]
+            let _ = handle;
             match &result {
                 Ok(()) => println!("SMOKE PASS {}", self.step),
                 Err(e) => println!("SMOKE FAIL {}: {e}", self.step),
@@ -37,6 +41,57 @@ impl Plan {
             println!("SMOKE FAIL {}: the safe close did not finish", self.step);
             std::process::exit(1);
         });
+    }
+
+    #[cfg(windows)]
+    fn check_extensions(&self, handle: &tauri::AppHandle, mailbox: &Mailbox) -> Result<(), String> {
+        use crate::extensions::{run, Operation};
+        use tauri::Manager;
+        let apps = &mailbox.ask(Action::Hello)?.workspaces[0].apps;
+        let page = |index: usize| {
+            handle.get_webview(&format!("page-{}", apps[index].id)).ok_or_else(|| "missing test webview".to_string())
+        };
+        let a = page(0)?;
+        let b = page(1)?;
+        if self.step == "first" {
+            let path = self.dir.join("test-extension");
+            std::fs::create_dir(&path).map_err(|e| e.to_string())?;
+            let folder = path.to_string_lossy().into_owned();
+            if run(&a, Operation::Add { path: folder.clone() }).is_ok() {
+                return Err("An empty extension directory was accepted".into());
+            }
+            let manifest = serde_json::json!({
+                "manifest_version": 3, "name": "Ingle smoke", "version": "1.0",
+                "content_scripts": [{
+                    "matches": ["http://127.0.0.1/*"], "js": ["mark.js"], "run_at": "document_start"
+                }]
+            });
+            std::fs::write(path.join("manifest.json"), manifest.to_string()).map_err(|e| e.to_string())?;
+            std::fs::write(
+                path.join("mark.js"),
+                "document.addEventListener('DOMContentLoaded',()=>document.documentElement.dataset.ingleTest='loaded')",
+            )
+            .map_err(|e| e.to_string())?;
+            run(&a, Operation::Add { path: folder })?;
+        }
+        let entries = run(&a, Operation::List)?;
+        let other = run(&b, Operation::List)?;
+        if other.iter().any(|e| e.name == "Ingle smoke") {
+            return Err("Extension crossed profiles".into());
+        }
+        if matches!(self.step.as_str(), "first" | "restart") {
+            let entry =
+                entries.iter().find(|e| e.enabled && e.name == "Ingle smoke").ok_or("Missing test extension")?;
+            if self.step == "restart" {
+                run(&a, Operation::Remove { id: entry.id.clone() })?;
+                if run(&a, Operation::List)?.iter().any(|e| e.name == "Ingle smoke") {
+                    return Err("Extension still installed".into());
+                }
+            }
+        } else if entries.iter().any(|e| e.name == "Ingle smoke") {
+            return Err("Removed extension returned".into());
+        }
+        Ok(())
     }
 
     fn run(&self, mailbox: &Mailbox) -> Result<(), String> {
@@ -54,8 +109,11 @@ impl Plan {
             }
         }
         let expected = |who: &str| match self.step.as_str() {
-            "first" => format!("(3) {who} seen=null saved=null cookie="),
-            _ => format!("(3) {who} seen={who} saved={who} cookie=sid={who}"),
+            "first" => format!("(3) {who} seen=null saved=null path=/app cookie="),
+            "afterkill" => {
+                format!("(3) {who} seen={who} saved={who} path=/thread cookie=fresh={who},sid={who}-refreshed")
+            }
+            _ => format!("(3) {who} seen={who} saved={who} path=/app cookie=sid={who}"),
         };
         let end = Instant::now() + Duration::from_secs(40);
         let ids: Vec<(String, String)> =

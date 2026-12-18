@@ -98,12 +98,14 @@ fn a_page_that_never_answers_is_closed_after_three_seconds() {
 }
 
 #[test]
-fn waking_at_once_replaces_the_page_that_is_saving() {
+fn waking_at_once_waits_for_the_page_that_is_saving() {
     let mut r = rig();
     let a = r.add("A", "a.com");
     r.d.act(Action::Sleep { id: a.clone() });
     r.engine.take();
     r.d.act(Action::SelectApp { id: a.clone() });
+    assert!(r.engine.take().is_empty());
+    r.loaded(&a, "about:blank");
     assert_eq!(r.engine.take(), [format!("close {a}"), format!("open {a} https://a.com/"), format!("show {a} {FULL}")]);
 }
 
@@ -211,4 +213,29 @@ fn typed_addresses_open_in_the_active_app() {
     r.d.act(Action::Back);
     assert_eq!(r.engine.take(), [format!("go {a} https://a.com/settings"), format!("back {a}")]);
     assert!(r.d.act(Action::Go { url: "??".into() }).error.is_some());
+}
+
+#[test]
+fn same_document_routes_update_the_library_and_detect_sign_out() {
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    r.engine.urls.borrow_mut().insert(a.clone(), "https://a.com/inbox/9".into());
+    r.tick(500);
+    assert_eq!(r.store.library.borrow().apps[0].last_url.as_deref(), Some("https://a.com/inbox/9"));
+    r.engine.urls.borrow_mut().insert(a.clone(), "https://a.com/login".into());
+    r.tick(500);
+    assert_eq!(r.status(&a), Status::SignIn);
+    assert_eq!(r.snap().strip, Some(Strip::SignedOut(2000)));
+    assert_eq!(r.store.library.borrow().apps[0].last_url.as_deref(), Some("https://a.com/inbox/9"));
+}
+
+#[test]
+fn a_refused_popup_affects_only_its_owner() {
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    let b = r.add("B", "b.com");
+    r.d.signal(Signal::PopupRefused { app: a.clone() });
+    assert_eq!(r.snap().view, View::Page);
+    assert_eq!(r.status(&b), Status::Live);
+    assert_eq!(r.d.act(Action::SelectApp { id: a }).view, View::GoogleRefused);
 }

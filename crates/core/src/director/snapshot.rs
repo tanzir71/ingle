@@ -13,7 +13,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         if let Some(view) = self.asked {
             return view;
         }
-        if self.lib.apps.is_empty() {
+        if self.lib.workspaces.is_empty() {
             return View::FirstRun;
         }
         let Some(app) = self.lib.active_app.as_ref().and_then(|id| self.app(id).ok()) else {
@@ -119,7 +119,13 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             quiet,
             settings: self.lib.settings.clone(),
             closing: self.closing.as_ref().map(|c| (c.total - c.waiting.len(), c.total)),
-            error: self.error.clone(),
+            error: self.error.clone().or_else(|| {
+                if self.lib.settings.keep_short_cookies {
+                    self.cookie_errors.values().next().cloned()
+                } else {
+                    None
+                }
+            }),
         }
     }
 }

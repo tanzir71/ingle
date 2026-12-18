@@ -73,7 +73,10 @@ fn short_cookies_are_kept_and_given_back() {
     let a = r.add("A", "a.com");
     r.engine.cookies.borrow_mut().insert(a.clone(), vec![cookie()]);
     r.d.act(Action::Sleep { id: a.clone() });
-    r.d.act(Action::Wake { id: a });
+    r.engine.take();
+    r.d.act(Action::Wake { id: a.clone() });
+    assert!(r.engine.take().is_empty());
+    r.loaded(&a, "about:blank");
     assert_eq!(r.engine.specs.borrow().last().unwrap().cookies, vec![cookie()]);
 }
 
@@ -98,4 +101,61 @@ fn the_window_button_hides_or_quits() {
     r.d.act(Action::SetSettings { settings: Settings { close_to_tray: false, ..Settings::default() } });
     r.d.signal(Signal::WindowClose);
     assert_eq!(r.engine.take(), ["exit"]);
+}
+
+#[test]
+fn closing_includes_a_page_already_saving_for_sleep() {
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    r.d.act(Action::Sleep { id: a.clone() });
+    r.engine.take();
+    r.tick(2500);
+    assert_eq!(r.d.act(Action::Quit).closing, Some((0, 1)));
+    assert!(r.engine.take().is_empty());
+    r.tick(500);
+    assert_eq!(r.engine.take(), [format!("close {a}"), "exit".into()]);
+}
+
+#[test]
+fn removal_during_sleep_closes_the_page_once() {
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    r.d.act(Action::Sleep { id: a.clone() });
+    r.engine.take();
+    r.d.act(Action::RemoveApp { id: a.clone() });
+    r.loaded(&a, "about:blank");
+    r.tick(4000);
+    assert_eq!(r.engine.take(), [format!("close {a}"), format!("clear {a}")]);
+}
+
+#[test]
+fn refreshed_sign_ins_are_saved_during_use() {
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    let mut cookies = vec![cookie()];
+    for value in ["initial", "rotated"] {
+        cookies[0].value = value.into();
+        r.engine.cookies.borrow_mut().insert(a.clone(), cookies.clone());
+        r.tick(500);
+        r.tick(500);
+        assert_eq!(r.store.cookies.borrow().get(&a), Some(&cookies));
+    }
+}
+
+#[test]
+fn unreadable_vault_is_visible_and_cannot_be_overwritten_by_an_empty_page() {
+    use ingle_core::{contracts::engine::Store, director::Director, store::FileStore};
+    let mut r = rig();
+    let a = r.add("A", "a.com");
+    let dir = tempfile::tempdir().unwrap();
+    let store = FileStore::new(dir.path(), Some([5; 32])).unwrap();
+    store.save(&r.store.library.borrow()).unwrap();
+    let path = dir.path().join(format!("cookies/{a}.bin"));
+    std::fs::write(&path, "unreadable").unwrap();
+    let mut d = Director::new(r.engine, store, r.env, (1280.0, 800.0)).unwrap();
+    assert!(d.start().error.unwrap().contains("keychain"));
+    d.signal(Signal::Tick);
+    d.signal(Signal::Tick);
+    d.act(Action::Quit);
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "unreadable");
 }

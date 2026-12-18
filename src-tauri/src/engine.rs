@@ -51,9 +51,12 @@ impl Engine for TauriEngine {
         let blank: Url = "about:blank".parse().map_err(oops)?;
         let first = if spec.cookies.is_empty() { target.clone() } else { blank };
         let builder = WebviewBuilder::new(format!("page-{}", spec.app), WebviewUrl::External(first));
-        let builder = common_settings!(builder, self.shared, &spec.profile)
-            .devtools(true)
-            .initialization_script(include_str!("page_script.js"));
+        let builder = common_settings!(builder, self.shared, &spec.profile).devtools(true).initialization_script(
+            include_str!("page_script.js").replace(
+                "\"__INGLE_SITE__\"",
+                &serde_json::to_string(&ingle_core::site::site_of(&target)).map_err(oops)?,
+            ),
+        );
         let builder = page_events::attach(builder, &self.app, &self.shared, spec, &target);
         let page = self
             .window
@@ -96,6 +99,10 @@ impl Engine for TauriEngine {
             Some(page) => page.close().map_err(oops),
             None => Ok(()),
         }
+    }
+
+    fn current_url(&self, app: &str) -> Result<Option<String>> {
+        self.pages.get(app).map(|p| p.url().map(|url| url.to_string()).map_err(oops)).transpose()
     }
 
     fn go(&mut self, app: &str, url: &str) -> Result<()> {
@@ -158,7 +165,11 @@ impl Engine for TauriEngine {
     }
 
     fn hide_window(&mut self) -> Result<()> {
-        self.window.hide().map_err(oops)
+        if self.app.tray_by_id("main").is_some() {
+            self.window.hide().map_err(oops)
+        } else {
+            self.window.minimize().map_err(oops)
+        }
     }
 
     fn exit(&mut self) -> Result<()> {

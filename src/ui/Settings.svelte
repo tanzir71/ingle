@@ -63,7 +63,7 @@
     {#each keys as [label, key] (label)}<div class="setting"><span class="grow">{label}</span><span class="mono">{key}</span></div>{/each}
   </div></section>
   <section><h2>Your setup</h2><div class="grow">
-    <div class="setting"><span class="grow">Apps, workspaces and saved pages<br /><span class="small soft">Sign-ins are never part of the file</span></span>
+    <div class="setting"><span class="grow">Apps, workspaces and saved pages<br /><span class="small soft">Excludes cookies, URL queries and fragments. Review before sharing.</span></span>
       <div class="buttons"><button class="button secondary" onclick={() => void importSetup()}>Import</button><button class="button secondary" onclick={() => void exportSetup()}>Export</button></div></div>
   </div></section>
   <section><h2>About</h2><div class="grow">

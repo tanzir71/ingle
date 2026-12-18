@@ -9,7 +9,7 @@ mod snapshot;
 use crate::badge::Mark;
 use crate::contracts::engine::{Engine, Env, Rect, Signal, Store};
 use crate::contracts::ipc::{Action, Panel, Snapshot, View};
-use crate::contracts::model::{CoreError, Id, Library, Ms, Result};
+use crate::contracts::model::{CoreError, Id, KeptCookie, Library, Ms, Result};
 use crate::crash::CrashLog;
 use std::collections::{HashMap, VecDeque};
 
@@ -59,6 +59,9 @@ pub struct Director<E: Engine, S: Store, V: Env> {
     pub(crate) done: bool,
     /// Workspace id to the app last used there.
     pub(crate) last_in: HashMap<Id, Id>,
+    /// Last successful snapshot per profile. A failed read blocks replacement until recovery.
+    cookie_snapshots: HashMap<Id, Vec<KeptCookie>>,
+    cookie_errors: HashMap<Id, String>,
     pub(crate) ticks: u64,
     pub(crate) badge: u32,
     pub(crate) error: Option<String>,
@@ -87,6 +90,8 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             closing: None,
             done: false,
             last_in: HashMap::new(),
+            cookie_snapshots: HashMap::new(),
+            cookie_errors: HashMap::new(),
             ticks: 0,
             badge: 0,
             error: None,
@@ -96,6 +101,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
 
     /// Opens the active page now and queues the others.
     pub fn start(&mut self) -> Snapshot {
+        self.restore_selection();
         if self.lib.settings.reopen_apps {
             let active = self.lib.active_app.clone();
             self.queue = self
@@ -149,6 +155,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             Action::MoveApp { id, index } => self.move_app(&id, index),
             Action::SelectApp { id } => self.select_app(&id),
             Action::NextApp { back } => self.next_app(back),
+            Action::CreateWorkspace { name } => self.create_workspace(&name),
             Action::OpenWorkspace { id } => self.open_workspace(&id),
             Action::OpenWorkspaceNumber { number } => self.open_workspace_number(number),
             Action::RenameWorkspace { id, name } => self.rename_workspace(&id, name),
@@ -167,6 +174,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
                 Ok(())
             }
             Action::Show { view } => {
+                self.panel = None;
                 self.asked = matches!(view, View::AddApp | View::Settings).then_some(view);
                 self.command = 0.0;
                 Ok(())
@@ -191,6 +199,9 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
                 Ok(())
             }
             Action::SetSettings { settings } => {
+                if self.lib.settings.keep_short_cookies && !settings.keep_short_cookies {
+                    self.cookie_snapshots.clear();
+                }
                 self.lib.settings = settings;
                 Ok(())
             }
@@ -199,7 +210,12 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             }
             Action::ImportSetup { path } => {
                 let text = std::fs::read_to_string(path)?;
-                crate::setup::import(&mut self.lib, &text, &self.env).map(|_| ())
+                let first = self.lib.workspaces.len();
+                crate::setup::import(&mut self.lib, &text, &self.env)?;
+                if let Some(id) = self.lib.workspaces.get(first).map(|w| w.id.clone()) {
+                    self.open_workspace(&id)?;
+                }
+                Ok(())
             }
             Action::Online { online } => {
                 self.online = online;
@@ -216,6 +232,12 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             Signal::Title { app, title } => self.title(&app, title),
             Signal::Loaded { app, url } => self.loaded(&app, &url),
             Signal::Report { app, json } => self.report(&app, &json),
+            Signal::PopupRefused { app } => {
+                if let Some(page) = self.live.get_mut(&app).filter(|p| p.open) {
+                    page.refused = true;
+                }
+                Ok(())
+            }
             Signal::Crashed { app } => self.crashed(&app),
             Signal::EngineLost => self.engine_lost(),
             Signal::Resized { w, h } => {

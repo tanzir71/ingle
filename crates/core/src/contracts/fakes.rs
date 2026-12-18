@@ -9,6 +9,7 @@ use std::rc::Rc;
 #[derive(Clone, Default)]
 pub struct FakeEngine {
     pub calls: Rc<RefCell<Vec<String>>>,
+    pub urls: Rc<RefCell<HashMap<Id, String>>>,
     pub specs: Rc<RefCell<Vec<PageSpec>>>,
     pub cookies: Rc<RefCell<HashMap<Id, Vec<KeptCookie>>>>,
 }
@@ -41,6 +42,9 @@ impl Engine for FakeEngine {
     }
     fn close(&mut self, app: &str) -> Result<()> {
         self.log(format!("close {app}"))
+    }
+    fn current_url(&self, app: &str) -> Result<Option<String>> {
+        Ok(self.urls.borrow().get(app).cloned())
     }
     fn go(&mut self, app: &str, url: &str) -> Result<()> {
         self.log(format!("go {app} {url}"))

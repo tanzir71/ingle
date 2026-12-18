@@ -11,7 +11,7 @@ fn every_action_is_understood() {
         let action: Action = serde_json::from_value(value.clone()).unwrap_or_else(|e| panic!("{value}: {e}"));
         kinds.insert(std::mem::discriminant(&action));
     }
-    assert_eq!((raw.len(), kinds.len()), (35, 35));
+    assert_eq!((raw.len(), kinds.len()), (36, 36));
 }
 
 #[test]

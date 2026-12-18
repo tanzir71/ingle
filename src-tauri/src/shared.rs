@@ -25,6 +25,12 @@ macro_rules! common_settings {
             .data_directory($shared.folders.pages($profile))
             .disable_drag_drop_handler()
             .zoom_hotkeys_enabled(true);
+        // WebView2 requires matching options for every window using this profile.
+        // The privileged shell has its own directory and never uses these options.
+        #[cfg(windows)]
+        {
+            b = b.browser_extensions_enabled(true);
+        }
         #[cfg(any(windows, target_os = "macos"))]
         if let Some(bytes) = ingle_core::files::profile_bytes($profile) {
             b = b.profile_identifier(bytes);

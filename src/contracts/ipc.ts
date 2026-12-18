@@ -58,6 +58,7 @@ export type Action =
   | { type: "sleep" | "wake" | "restart" | "signOut" | "openSaved" | "removeSaved"; id: Id }
   | { type: "moveApp"; id: Id; index: number }
   | { type: "nextApp"; back: boolean }
+  | { type: "createWorkspace"; name: string }
   | { type: "openWorkspaceNumber"; number: number }
   | { type: "renameWorkspace"; id: Id; name: string }
   | { type: "back" | "forward" | "reload" | "openInBrowser" | "dismissStrip" | "quit" | "quitNow" }

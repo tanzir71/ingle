@@ -29,3 +29,10 @@ test("an address comes first, but only with an open app", () => {
 test("nothing typed shows the first six", () => {
   expect(entries(sample(), "")).toHaveLength(6);
 });
+
+test("saved results identify the day and app", () => {
+  const s = sample();
+  s.later[0].savedAt = new Date(2026, 11, 15, 12).getTime();
+  const result = entries(s, s.later[0].title)[0];
+  expect(result.detail).toBe(`Saved from ${s.later[0].appName} on Tuesday`);
+});

@@ -30,6 +30,8 @@ pub trait Engine {
     fn hide(&mut self, app: &str) -> Result<()>;
     /// Destroy the page. The profile on disk stays.
     fn close(&mut self, app: &str) -> Result<()>;
+    /// Current address reported by the native webview, including history changes.
+    fn current_url(&self, app: &str) -> Result<Option<String>>;
     fn go(&mut self, app: &str, url: &str) -> Result<()>;
     fn back(&mut self, app: &str) -> Result<()>;
     fn forward(&mut self, app: &str) -> Result<()>;
@@ -69,6 +71,9 @@ pub enum Signal {
     Report {
         app: Id,
         json: String,
+    },
+    PopupRefused {
+        app: Id,
     },
     Crashed {
         app: Id,

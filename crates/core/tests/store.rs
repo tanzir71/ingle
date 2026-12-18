@@ -40,6 +40,9 @@ fn falls_back_to_the_backup() {
     store.save(&library("Home")).unwrap();
     fs::write(dir.path().join("library.json"), "{ broken").unwrap();
     assert_eq!(store.load().unwrap(), library("Work"));
+    store.save(&library("Recovered")).unwrap();
+    fs::write(dir.path().join("library.json"), "{ broken again").unwrap();
+    assert_eq!(store.load().unwrap(), library("Work"));
 }
 
 #[test]
@@ -77,7 +80,7 @@ fn cookies_are_encrypted_on_disk() {
 fn without_a_key_nothing_is_written() {
     let dir = tempfile::tempdir().unwrap();
     let store = FileStore::new(dir.path(), None).unwrap();
-    store.save_cookies("p1", &[cookie()]).unwrap();
-    assert!(store.load_cookies("p1").unwrap().is_empty());
+    assert!(store.save_cookies("p1", &[cookie()]).is_err());
+    assert!(store.load_cookies("p1").is_err());
     assert_eq!(fs::read_dir(dir.path().join("cookies")).unwrap().count(), 0);
 }

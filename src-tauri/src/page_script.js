@@ -2,6 +2,24 @@
 // Rust reads them with __ingle_take(). The page gets no way to call Rust.
 (() => {
   if (window.top !== window || window.__ingle_take) return;
+  // Send ordinary outbound links through the same native decision as target=_blank.
+  // Leave forms, redirects, SPA handlers, downloads and explicit address entry alone.
+  const site = "__INGLE_SITE__";
+  const belongs = (host) => host === site || host === "[" + site + "]" || host.endsWith("." + site);
+  window.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.composedPath().find((el) => el instanceof HTMLAnchorElement);
+    if (!link || !link.href || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    if (!belongs(location.hostname) || belongs(link.hostname) || !/^https?:$/.test(link.protocol)) return;
+    const previous = link.getAttribute("target");
+    link.target = "_blank";
+    setTimeout(() => {
+      if (link.target !== "_blank") return;
+      if (previous === null) link.removeAttribute("target");
+      else link.target = previous;
+    }, 0);
+  });
+
   const box = { badge: null, notes: [] };
   const add = (title, options) => {
     if (box.notes.length < 20) {

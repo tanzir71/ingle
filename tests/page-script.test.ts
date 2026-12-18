@@ -6,7 +6,7 @@ const take = () => (window as unknown as { __ingle_take: () => Box }).__ingle_ta
 const script = readFileSync("src-tauri/src/page_script.js", "utf8");
 
 beforeAll(() => {
-  window.eval(script);
+  window.eval(script.replace("__INGLE_SITE__", location.hostname));
 });
 
 test("collects notifications once", () => {
@@ -39,4 +39,20 @@ test("running it twice changes nothing", () => {
   const before = (window as unknown as { __ingle_take: unknown }).__ingle_take;
   window.eval(script);
   expect((window as unknown as { __ingle_take: unknown }).__ingle_take).toBe(before);
+});
+
+test("ordinary cross-site links use the window policy, while local links and downloads stay put", () => {
+  const targetFor = (href: string, download = false) => {
+    const a = document.createElement("a");
+    a.href = href;
+    if (download) a.download = "report";
+    document.body.append(a);
+    window.addEventListener("click", e => e.preventDefault(), { once: true });
+    a.click();
+    a.remove();
+    return a.target;
+  };
+  expect(targetFor("https://elsewhere.example/thread")).toBe("_blank");
+  expect(targetFor("/thread")).toBe("");
+  expect(targetFor("https://elsewhere.example/file", true)).toBe("");
 });
