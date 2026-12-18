@@ -323,3 +323,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:27:47 T033 passed (Implement words and times)
+
+### T034: Implement the command list entries
+- Result: GATE PASS
+- Files changed: tests/entries.test.ts, src/lib/entries.ts
+- Commands run: pnpm exec vitest run tests/entries.test.ts -> exit 0 (5 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:28:36 T034 passed (Implement the command list entries)
