@@ -427,3 +427,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:37:29 S002 passed (Prove that both sides speak the same language)
+
+### C5: Interface checkpoint
+- Result: GATE PASS
+- Files changed: none
+- Commands run: pnpm test -> exit 0 (54 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS); cargo fmt --all -- --check -> exit 0; cargo test --locked -p ingle-core -> exit 0; pnpm tauri build --debug --no-bundle -> exit 0 (Built application at); node scripts/smoke.mjs -> exit 0 (SMOKE OK)
+- Deviations: none
+- Learnings: After this checkpoint a person must run `docs/week-one.md` with real accounts before T046 starts.
+- 2026-12-18 17:39:28 C5 passed (Interface checkpoint)
