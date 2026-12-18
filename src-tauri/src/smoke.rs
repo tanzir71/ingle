@@ -108,6 +108,29 @@ impl Plan {
                 })?;
             }
         }
+        // Check that several sidebar groups can remain visible, or all be hidden,
+        // even while the current app changes and the process is restarted.
+        if self.step == "first" {
+            for name in ["Home", "Studio"] {
+                mailbox.ask(Action::CreateWorkspace { name: name.into() })?;
+            }
+            mailbox.ask(Action::OpenWorkspaceNumber { number: 1 })?;
+        }
+        let groups = mailbox.ask(Action::Hello)?.workspaces;
+        let visible = groups.iter().map(|w| w.expanded).collect::<Vec<_>>();
+        let expected_layout = match self.step.as_str() {
+            "first" => [true, true, true],
+            "restart" => [false, false, false],
+            _ => [true, false, true],
+        };
+        if visible != expected_layout {
+            return Err(format!("unexpected sidebar layout {visible:?}"));
+        }
+        for (i, w) in groups.iter().enumerate() {
+            if self.step == "first" || (self.step == "restart" && i != 1) {
+                mailbox.ask(Action::ToggleWorkspace { id: w.id.clone() })?;
+            }
+        }
         let expected = |who: &str| match self.step.as_str() {
             "first" => format!("(3) {who} seen=null saved=null path=/app cookie="),
             "afterkill" => {

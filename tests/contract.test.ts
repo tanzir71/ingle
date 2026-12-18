@@ -7,7 +7,7 @@ import { sample, sent } from "./rig";
 test("every action Rust understands passes through unchanged", async () => {
   for (const action of actions as unknown as Action[]) await act(action);
   expect(sent).toEqual(actions);
-  expect(new Set(actions.map((a) => a.type)).size).toBe(36);
+  expect(new Set(actions.map((a) => a.type)).size).toBe(37);
 });
 
 test("the sample has every state a row can show", () => {

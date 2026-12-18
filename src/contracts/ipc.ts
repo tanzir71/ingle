@@ -27,7 +27,7 @@ export interface AppView {
   id: Id; name: string; url: string; service: string | null; status: Status; sharesWith: Id[];
   notifications: boolean; showCount: boolean; keepAwake: boolean;
 }
-export interface WorkspaceView { id: Id; name: string; open: boolean; count: number; dot: boolean; apps: AppView[] }
+export interface WorkspaceView { id: Id; name: string; open: boolean; expanded: boolean; count: number; dot: boolean; apps: AppView[] }
 export interface SavedView {
   id: Id; title: string; app: Id; appName: string; savedAt: Ms; due: Ms | null; isBack: boolean;
 }
@@ -54,7 +54,7 @@ export type Action =
       type: "editApp"; id: Id; name: string; url: string; workspace: Id; shareWith: Id | null;
       notifications: boolean; showCount: boolean; keepAwake: boolean;
     }
-  | { type: "removeApp" | "selectApp" | "openWorkspace" | "removeWorkspace"; id: Id }
+  | { type: "removeApp" | "selectApp" | "openWorkspace" | "toggleWorkspace" | "removeWorkspace"; id: Id }
   | { type: "sleep" | "wake" | "restart" | "signOut" | "openSaved" | "removeSaved"; id: Id }
   | { type: "moveApp"; id: Id; index: number }
   | { type: "nextApp"; back: boolean }

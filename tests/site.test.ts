@@ -27,7 +27,7 @@ test("images have sizes and an alt text", () => {
 test("one headline, and the words of the design", () => {
   expect([...page.querySelectorAll("h1")].map((h) => h.textContent)).toEqual(["A browser for the apps you never close"]);
   expect([...page.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
-    "Still signed in on Monday", "One workspace open, the rest in view", "One field to go anywhere",
+    "Still signed in on Monday", "Keep any mix of workspaces open", "One field to go anywhere",
     "What Ingle will not promise", "Open source, all of it",
   ]);
 });

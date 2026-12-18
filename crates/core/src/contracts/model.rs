@@ -39,6 +39,9 @@ impl Default for Library {
 pub struct Workspace {
     pub id: Id,
     pub name: String,
+    /// Absent in older libraries where only the current workspace could expand.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expanded: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

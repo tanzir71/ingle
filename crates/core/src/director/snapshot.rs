@@ -64,6 +64,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
                     id: w.id.clone(),
                     name: w.name.clone(),
                     open: self.lib.open_workspace.as_deref() == Some(&w.id),
+                    expanded: w.expanded.unwrap_or(self.lib.open_workspace.as_ref() == Some(&w.id)),
                     count,
                     dot: apps.iter().any(|a| a.status == Status::Dot),
                     apps,

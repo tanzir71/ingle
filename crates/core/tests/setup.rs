@@ -21,7 +21,7 @@ fn app(id: &str, workspace: &str, url: &str) -> App {
 
 /// Two workspaces, two apps that share one sign-in, one saved page of the second app.
 fn sample() -> Library {
-    let workspace = |id: &str, name: &str| Workspace { id: id.into(), name: name.into() };
+    let workspace = |id: &str, name: &str| Workspace { id: id.into(), name: name.into(), expanded: None };
     Library {
         workspaces: vec![workspace("w1", "Work"), workspace("w2", "Home")],
         apps: vec![app("a1", "w1", "https://app.slack.com/"), app("a2", "w2", "https://a.com/")],
@@ -90,4 +90,16 @@ fn portable_links_retain_paths_without_authentication_parameters() {
     assert!(!text.contains("marker"));
     assert!(text.contains("https://app.slack.com/client"));
     assert!(text.contains("https://a.com/login"));
+}
+
+#[test]
+fn portable_workspaces_keep_independent_visibility_with_new_ids() {
+    let mut source = sample();
+    source.workspaces[0].expanded = Some(false);
+    source.workspaces[1].expanded = Some(true);
+    let mut target = Library::default();
+    import(&mut target, &export(&source), &FakeEnv::default()).unwrap();
+    assert_ne!(target.workspaces[0].id, source.workspaces[0].id);
+    assert_eq!(target.workspaces[0].expanded, Some(false));
+    assert_eq!(target.workspaces[1].expanded, Some(true));
 }

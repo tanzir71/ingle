@@ -52,6 +52,9 @@ pub enum Action {
     OpenWorkspace {
         id: Id,
     },
+    ToggleWorkspace {
+        id: Id,
+    },
     /// 1 to 9, as in the shortcut.
     OpenWorkspaceNumber {
         number: usize,
@@ -197,7 +200,10 @@ pub struct Snapshot {
 pub struct WorkspaceView {
     pub id: Id,
     pub name: String,
+    /// The current workspace for shortcuts, Add app and Quiet.
     pub open: bool,
+    /// Whether to show the app rows in the sidebar.
+    pub expanded: bool,
     pub count: u32,
     pub dot: bool,
     pub apps: Vec<AppView>,

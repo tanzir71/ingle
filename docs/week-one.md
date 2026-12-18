@@ -25,5 +25,6 @@ On 19 December 2026, the four stages of `scripts/smoke.mjs` passed against the r
 - Two profiles kept separate cookies, local storage and changes made while closing. A hosted page and a sign-in popup could not read the shell snapshot.
 - A forced stop two seconds after a delayed history change and cookie refresh restored both profiles on `/thread` with their updated session cookies.
 - A local Manifest V3 extension ran only in the selected profile after a restart. Removing it cleared the entry on subsequent launches.
+- All three workspaces stayed folded across a normal restart. With only the first and third expanded, the same two groups stayed expanded after a forced stop.
 
 The table above stays open for real-account and device checks. Package extraction leaves system installation, the real keychain, operating system integration and the macOS checks unverified.

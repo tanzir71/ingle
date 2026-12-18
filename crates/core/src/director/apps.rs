@@ -20,7 +20,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             let trimmed = rest.trim();
             let name = if trimmed.is_empty() { "Work".to_string() } else { trimmed.to_string() };
             let id = self.env.new_id();
-            self.lib.workspaces.push(Workspace { id: id.clone(), name });
+            self.lib.workspaces.push(Workspace { id: id.clone(), name, expanded: Some(true) });
             return Ok(id);
         }
         if self.lib.workspaces.iter().any(|w| w.id == key) {
@@ -37,8 +37,13 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
         self.open_workspace(&id)
     }
 
-    // Older imports could leave every workspace folded. Prefer a valid active app,
-    // then the chosen workspace, without waking a sleeping app.
+    pub(crate) fn toggle_workspace(&mut self, id: &str) -> Result<()> {
+        let w = self.lib.workspaces.iter_mut().find(|w| w.id == id).ok_or(CoreError::NotFound)?;
+        w.expanded = Some(!w.expanded.unwrap_or(self.lib.open_workspace.as_deref() == Some(id)));
+        Ok(())
+    }
+
+    // Restore selection without waking an app or changing sidebar visibility.
     pub(crate) fn restore_selection(&mut self) {
         if let Some(active) = self.lib.active_app.as_ref().and_then(|id| self.app(id).ok()) {
             self.lib.open_workspace = Some(active.workspace.clone());

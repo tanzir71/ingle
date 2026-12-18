@@ -190,3 +190,52 @@ fn an_import_opens_the_new_workspace_from_settings() {
     assert!(s.workspaces[0].open);
     assert_eq!(s.active.as_ref(), Some(&s.workspaces[0].apps[0].id));
 }
+
+#[test]
+fn every_sidebar_combination_is_independent_of_selection_and_survives_a_restart() {
+    use ingle_core::director::Director;
+    for mask in 0..8 {
+        let mut r = rig();
+        let a = r.add("A", "a.com");
+        r.add_in("new:Home", "B", "b.com", None);
+        let c = r.add_in("new:Studio", "C", "c.com", None);
+        let original = r.snap();
+        assert!(original.workspaces.iter().all(|w| w.expanded));
+        let expected: Vec<bool> = (0..3).map(|i| mask & (1 << i) != 0).collect();
+        let layout =
+            |s: &ingle_core::contracts::ipc::Snapshot| s.workspaces.iter().map(|w| w.expanded).collect::<Vec<_>>();
+        r.engine.take();
+        for (i, w) in original.workspaces.iter().enumerate() {
+            if !expected[i] {
+                let s = r.d.act(Action::ToggleWorkspace { id: w.id.clone() });
+                assert_eq!(s.active.as_ref(), Some(&c));
+                assert!(s.workspaces[2].open);
+            }
+        }
+        assert!(r.engine.take().is_empty());
+        assert_eq!(layout(&r.d.act(Action::SelectApp { id: a })), expected);
+        assert_eq!(layout(&r.d.act(Action::OpenWorkspaceNumber { number: 2 })), expected);
+        let mut restored = Director::new(r.engine, r.store, r.env, (1280.0, 768.0)).unwrap();
+        let s = restored.start();
+        assert_eq!(layout(&s), expected);
+        assert!(s.workspaces[1].open);
+    }
+}
+
+#[test]
+fn old_libraries_keep_their_layout_and_new_workspaces_leave_it_alone() {
+    use ingle_core::director::Director;
+    let mut r = rig();
+    r.add("A", "a.com");
+    r.add_in("new:Home", "B", "b.com", None);
+    for w in &mut r.store.library.borrow_mut().workspaces {
+        w.expanded = None;
+    }
+    let mut restored = Director::new(r.engine, r.store, r.env, (1280.0, 768.0)).unwrap();
+    let s = restored.start();
+    assert!(!s.workspaces[0].expanded && s.workspaces[1].expanded);
+    let s = restored.act(Action::CreateWorkspace { name: "Studio".into() });
+    assert_eq!(s.workspaces.iter().map(|w| w.expanded).collect::<Vec<_>>(), [false, true, true]);
+    let s = restored.act(Action::ToggleWorkspace { id: "missing".into() });
+    assert!(s.error.is_some());
+}

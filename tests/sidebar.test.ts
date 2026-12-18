@@ -23,7 +23,7 @@ test("closed workspaces fold to one line with their count", async () => {
   expect(personal.textContent).toContain("3");
   await userEvent.click(personal);
   await userEvent.click(row("Slack"));
-  expect(sent).toEqual([{ type: "openWorkspace", id: "w2" }, { type: "selectApp", id: "a2" }]);
+  expect(sent).toEqual([{ type: "toggleWorkspace", id: "w2" }, { type: "selectApp", id: "a2" }]);
 });
 
 test("even the only workspace has a heading and a standalone creation flow", async () => {
@@ -53,4 +53,22 @@ test("the first run hides what cannot work yet", () => {
   render(Sidebar, { snap: sample({ view: "firstRun", workspaces: [], later: [] }) });
   expect(screen.queryByTitle("Later")).toBeNull();
   expect(screen.getByTitle("Add app")).toBeTruthy();
+});
+
+test("all groups can stay expanded or folded independently, including in the rail", async () => {
+  const snap = sample();
+  const { rerender } = render(Sidebar, { snap });
+  for (const rail of [false, true]) {
+    for (let mask = 0; mask < 8; mask++) {
+      const workspaces = snap.workspaces.map((w, i) => ({ ...w, expanded: Boolean(mask & (1 << i)) }));
+      await rerender({ snap: { ...snap, workspaces, settings: { ...snap.settings, rail } } });
+      expect(Boolean(screen.queryByTitle("Slack"))).toBe(Boolean(mask & 1));
+      expect(Boolean(screen.queryByTitle("Calendar"))).toBe(Boolean(mask & 2));
+      expect(Boolean(screen.queryByTitle("Add app to Night market"))).toBe(Boolean(mask & 4));
+      expect(screen.getAllByTitle("New workspace")).toHaveLength(1);
+    }
+  }
+  await userEvent.click(screen.getByRole("button", { name: "Work" }));
+  await userEvent.click(screen.getByTitle("Add app to Night market"));
+  expect(sent).toEqual([{ type: "toggleWorkspace", id: "w1" }, { type: "openWorkspace", id: "w3" }]);
 });

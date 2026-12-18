@@ -1,7 +1,7 @@
 {
   "workspaces": [
     {
-      "id": "w1", "name": "Work", "open": true, "count": 16, "dot": true,
+      "id": "w1", "name": "Work", "open": true, "expanded": true, "count": 16, "dot": true,
       "apps": [
         { "id": "a1", "name": "Fieldhouse", "url": "https://app.fieldhouse.io/", "service": null, "status": { "kind": "live" }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
         { "id": "a2", "name": "Slack", "url": "https://app.slack.com/", "service": "slack", "status": { "kind": "count", "value": 4 }, "sharesWith": [], "notifications": true, "showCount": true, "keepAwake": false },
@@ -14,12 +14,12 @@
       ]
     },
     {
-      "id": "w2", "name": "Personal", "open": false, "count": 3, "dot": false,
+      "id": "w2", "name": "Personal", "open": false, "expanded": false, "count": 3, "dot": false,
       "apps": [
         { "id": "a9", "name": "Calendar", "url": "https://calendar.google.com/", "service": "google-calendar", "status": { "kind": "count", "value": 3 }, "sharesWith": ["a3"], "notifications": false, "showCount": true, "keepAwake": true }
       ]
     },
-    { "id": "w3", "name": "Night market", "open": false, "count": 0, "dot": false, "apps": [] }
+    { "id": "w3", "name": "Night market", "open": false, "expanded": false, "count": 0, "dot": false, "apps": [] }
   ],
   "active": "a1",
   "view": "page",

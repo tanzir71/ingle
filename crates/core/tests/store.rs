@@ -6,7 +6,7 @@ use std::fs;
 const KEY: Option<[u8; 32]> = Some([3; 32]);
 
 fn library(name: &str) -> Library {
-    Library { workspaces: vec![Workspace { id: "w1".into(), name: name.into() }], ..Library::default() }
+    Library { workspaces: vec![Workspace { id: "w1".into(), name: name.into(), expanded: None }], ..Library::default() }
 }
 
 fn cookie() -> KeptCookie {

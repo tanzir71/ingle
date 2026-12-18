@@ -50,7 +50,11 @@ svg.icon { width: 16px; height: 16px; fill: var(--ink-2); flex: none; display: b
 .row:hover, .row.on { background: var(--hover); }
 .row.selected { background: var(--raised); font-weight: 500; }
 .row.unread { font-weight: 500; }
-.row.workspace { padding-left: 8px; font-weight: 500; color: var(--ink-2); }
+.row.workspace, .row.workspace-add { padding-left: 6px; gap: 10px; }
+.row.workspace { font-weight: 500; color: var(--ink-2); }
+.workspace-caret { flex: none; width: 16px; height: 16px; background: currentColor; mask: url("./assets/caret-down.svg") center / 14px no-repeat; color: var(--ink-2); }
+.workspace[aria-expanded="false"] .workspace-caret { transform: rotate(-90deg); }
+.workspace[aria-current="true"][aria-expanded="false"] { background: var(--raised); }
 .row.workspace.open, .row.workspace.unread { color: var(--ink); }
 .workspace-heading, .workspace-editor, .new-workspace { display: flex; align-items: center; flex: none; }
 .workspace-heading .workspace, .workspace-editor input { min-width: 0; flex: 1; }
@@ -63,7 +67,10 @@ svg.icon { width: 16px; height: 16px; fill: var(--ink-2); flex: none; display: b
 .workspace-editor input:focus { outline-offset: -2px; }
 .workspace-editor .button { padding-inline: 5px; }
 .sidebar :focus-visible { outline-offset: -2px; }
-.rail .workspace-heading:not(.current) { display: none; }
+.rail .workspace-caret { width: 11px; mask-size: 11px; }
+.rail .workspace-heading .workspace { gap: 1px; }
+.rail .row.workspace .grow { flex: none; max-width: 20px; display: block; font-size: 11px; line-height: 16px; }
+.rail .row.workspace[aria-current="true"] { background: var(--raised); }
 .rail .workspace-editor { position: fixed; z-index: 1; top: 0; left: 48px; right: 0; height: 40px; background: var(--ground); padding: 0 8px; }
 .rail:has(.workspace-editor) .topbar { visibility: hidden; }
 .row.nav-row { gap: 10px; padding-left: 6px; }
@@ -77,8 +84,6 @@ svg.icon { width: 16px; height: 16px; fill: var(--ink-2); flex: none; display: b
 .word { white-space: nowrap; flex: none; }
 .rail .row .grow, .rail .row .word, .rail .row .mono { display: none; }
 .rail .row.is-signIn::after, .rail .row.is-stopped::after { content: ""; position: absolute; right: 1px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--alert); outline: 1.5px solid var(--ground); }
-.rail .row.workspace.open { display: flex; }
-.rail .row.workspace.open .grow { display: block; text-align: center; font-size: 12px; font-weight: 400; color: var(--ink-2); }
 .rail .row .count, .rail .row .dot { position: absolute; right: 1px; top: 2px; width: 8px; min-width: 0; height: 8px; padding: 0; font-size: 0; outline: 1.5px solid var(--ground); }
 
 /* Top bar and command list */

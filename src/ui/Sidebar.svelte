@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import type { Snapshot, WorkspaceView } from "../contracts/ipc";
   import { appItems, popup, workspaceItems } from "../lib/menus";
   import { shell } from "../lib/shell.svelte";
@@ -8,6 +9,7 @@
   let { snap }: { snap: Snapshot } = $props();
   let editing = $state<WorkspaceView | "new" | null>(null);
   let name = $state("");
+  let list: HTMLDivElement;
   const shortcut = navigator.userAgent.includes("Mac") ? "⌘ Option" : "Ctrl Alt";
   const back = $derived(snap.later.some((i) => i.isBack));
 
@@ -31,10 +33,15 @@
     name = target === "new" ? "" : target.name;
     editing = target;
   }
+  async function create(name: string) {
+    await shell.do({ type: "createWorkspace", name });
+    await tick();
+    list?.querySelector<HTMLElement>(".workspace-heading.current")?.scrollIntoView?.({ block: "nearest" });
+  }
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!editing || !name.trim()) return;
-    if (editing === "new") void shell.do({ type: "createWorkspace", name: name.trim() });
+    if (editing === "new") void create(name.trim());
     else void shell.do({ type: "renameWorkspace", id: editing.id, name: name.trim() });
     editing = null;
   }
@@ -46,7 +53,7 @@
 </script>
 
 <nav class="sidebar" aria-label="Apps">
-  <div class="list">
+  <div class="list" bind:this={list}>
     {#if editing}
       <form class="workspace-editor" onsubmit={submit}>
         <input aria-label="Workspace name" placeholder="Name" use:focus bind:value={name}
@@ -57,28 +64,35 @@
     {/if}
     {#each snap.workspaces as w, index (w.id)}
       <div class={["workspace-heading", { current: w.open }]}>
-        <button class={["row workspace", { open: w.open, unread: !w.open && (w.count > 0 || w.dot) }]}
-          title={index < 9 ? `${w.name} · ${shortcut} ${index + 1}` : w.name}
-          aria-expanded={w.open} aria-haspopup={snap.settings.rail ? "menu" : undefined}
-          onclick={() => (w.open && snap.settings.rail ? workspaceMenu(w) : void shell.do({ type: "openWorkspace", id: w.id }))}
+        <button class={["row workspace", { open: w.open, unread: !w.expanded && (w.count > 0 || w.dot) }]}
+          title={`${w.expanded ? "Collapse" : "Expand"} ${w.name}${index < 9 ? ` · Go to ${shortcut} ${index + 1}` : ""}`}
+          aria-label={w.name + (!w.expanded && w.count ? `, ${w.count} unread` : !w.expanded && w.dot ? ", new" : "")}
+          aria-expanded={w.expanded} aria-current={w.open ? "true" : undefined}
+          onclick={() => void shell.do({ type: "toggleWorkspace", id: w.id })}
           oncontextmenu={(e) => { e.preventDefault(); workspaceMenu(w); }}>
-          <span class="grow cut">{w.name}</span>
-          {#if !w.open && w.count > 0}
+          <span class="workspace-caret" aria-hidden="true"></span>
+          <span class="grow cut">{snap.settings.rail ? Array.from(w.name).slice(0, 2).join("") : w.name}</span>
+          {#if !w.expanded && w.count > 0}
             <span class="count">{w.count}</span>
-          {:else if !w.open && w.dot}
-            <span class="dot" role="img" aria-label="new"></span>
+          {:else if !w.expanded && w.dot}
+            <span class="dot" aria-hidden="true"></span>
           {/if}
         </button>
-        {#if w.open && !snap.settings.rail && !editing}
+        {#if index === 0 && !snap.settings.rail && !editing}
           <button class="new-workspace" aria-label="New workspace" title="New workspace" onclick={() => edit("new")}>
             <Icon name="plus" />
           </button>
         {/if}
       </div>
-      {#if w.open}
+      {#if w.expanded}
         {#each w.apps as app, i (app.id)}
           <AppRow {app} selected={app.id === snap.active && !["addApp", "settings", "firstRun"].includes(snap.view)}
             onselect={() => void shell.do({ type: "selectApp", id: app.id })} onmenu={() => appMenu(w, i)} />
+        {:else}
+          <button class="row workspace-add soft" title={`Add app to ${w.name}`} aria-label={`Add app to ${w.name}`}
+            onclick={() => void shell.do({ type: "openWorkspace", id: w.id })}>
+            <Icon name="plus" /><span class="grow">Add app</span>
+          </button>
         {/each}
       {/if}
     {/each}

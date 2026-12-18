@@ -8,6 +8,7 @@
   { "type": "nextApp", "back": true },
   { "type": "createWorkspace", "name": "Home" },
   { "type": "openWorkspace", "id": "w1" },
+  { "type": "toggleWorkspace", "id": "w2" },
   { "type": "openWorkspaceNumber", "number": 2 },
   { "type": "renameWorkspace", "id": "w1", "name": "Studio" },
   { "type": "removeWorkspace", "id": "w1" },

@@ -9,7 +9,7 @@ Ingle keeps chat, mail and any other web app in one window, sorted into workspac
 ## What it does
 
 - **Any web app.** Pick from the list or paste an address. Add a service twice to use two accounts.
-- **Workspaces.** Use the **+** beside the workspace name to create another one. Type its name and press Enter. Right-click a heading to rename it or remove an empty workspace. In icons-only mode, click the workspace name to switch.
+- **Workspaces.** Click a heading to expand or collapse just that group. Keep any combination open, even none. Ingle remembers the layout when you restart. Click an app to switch pages, or use Ctrl Alt 1–9 (Command Option 1–9 on Mac) to switch workspaces. Use **+** to create a workspace. Right-click a heading to rename it or remove an empty group.
 - **Session recovery.** Ingle checks for changed session cookies every second. Before quitting, each page gets up to three seconds to save. A site can still expire its session, and a sudden stop can lose the latest changes.
 - **Says what is going on.** A count, a dot, or one word: quiet, asleep, sign in, stopped.
 - **One field.** Ctrl T (Command T on a Mac) goes to any app, workspace, saved page or address.

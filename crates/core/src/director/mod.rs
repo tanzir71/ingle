@@ -102,6 +102,10 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
     /// Opens the active page now and queues the others.
     pub fn start(&mut self) -> Snapshot {
         self.restore_selection();
+        // Migrate the old single-open layout once. An explicit all-collapsed layout is valid.
+        for w in &mut self.lib.workspaces {
+            w.expanded.get_or_insert(self.lib.open_workspace.as_ref() == Some(&w.id));
+        }
         if self.lib.settings.reopen_apps {
             let active = self.lib.active_app.clone();
             self.queue = self
@@ -157,6 +161,7 @@ impl<E: Engine, S: Store, V: Env> Director<E, S, V> {
             Action::NextApp { back } => self.next_app(back),
             Action::CreateWorkspace { name } => self.create_workspace(&name),
             Action::OpenWorkspace { id } => self.open_workspace(&id),
+            Action::ToggleWorkspace { id } => self.toggle_workspace(&id),
             Action::OpenWorkspaceNumber { number } => self.open_workspace_number(number),
             Action::RenameWorkspace { id, name } => self.rename_workspace(&id, name),
             Action::RemoveWorkspace { id } => self.remove_workspace(&id),
