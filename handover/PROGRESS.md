@@ -51,3 +51,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:05:34 T003 passed (Implement address rules)
+
+### T004: Implement reading unread marks from titles
+- Result: GATE PASS
+- Files changed: crates/core/tests/badge.rs, crates/core/src/badge.rs
+- Commands run: cargo test --locked -p ingle-core --test badge -> exit 0 (4 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:05:57 T004 passed (Implement reading unread marks from titles)
