@@ -259,3 +259,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:18:19 T027 passed (Add the web engine)
+
+### T028: Add the shortcuts
+- Result: GATE PASS
+- Files changed: src-tauri/src/shortcuts.rs
+- Commands run: cargo check --locked -p ingle -> exit 0 (Finished)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:18:47 T028 passed (Add the shortcuts)
