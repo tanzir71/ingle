@@ -299,3 +299,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:25:41 C4 passed (Host checkpoint)
+
+### T031: Add the link to Rust
+- Result: GATE PASS
+- Files changed: tests/rig.ts, tests/api.test.ts, tests/shell.test.ts, src/lib/api.ts, src/lib/shell.svelte.ts
+- Commands run: pnpm exec vitest run tests/api.test.ts tests/shell.test.ts -> exit 0 (5 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:26:23 T031 passed (Add the link to Rust)
