@@ -67,3 +67,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:06:22 T005 passed (Implement sign-in page detection)
+
+### T006: Implement the new window rule
+- Result: GATE PASS
+- Files changed: crates/core/tests/links.rs, crates/core/src/links.rs
+- Commands run: cargo test --locked -p ingle-core --test links -> exit 0 (4 passed)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:06:45 T006 passed (Implement the new window rule)
