@@ -387,3 +387,11 @@ checkpoint.
 - Deviations: none
 - Learnings: none
 - 2026-12-18 17:33:38 T041 passed (Add the app panel)
+
+### T042: Add the pages for new apps
+- Result: GATE PASS
+- Files changed: tests/add.test.ts, src/ui/AddApp.svelte, src/ui/FirstRun.svelte
+- Commands run: pnpm exec vitest run tests/add.test.ts -> exit 0 (3 passed); pnpm check -> exit 0 (0 ERRORS 0 WARNINGS)
+- Deviations: none
+- Learnings: none
+- 2026-12-18 17:34:26 T042 passed (Add the pages for new apps)
